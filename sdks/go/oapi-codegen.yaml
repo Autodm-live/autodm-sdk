@@ -1,0 +1,8 @@
+# go generate ./... regenerates types.gen.go from the shared spec.
+package: autodm
+output: types.gen.go
+generate:
+  models: true
+output-options:
+  skip-prune: true
+  name-normalizer: ToCamelCaseWithInitialisms

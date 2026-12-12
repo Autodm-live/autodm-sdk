@@ -1,0 +1,15 @@
+{
+  "id": "evt_sample_message_received",
+  "type": "message.received",
+  "createdAt": "2026-12-12T11:05:00.000Z",
+  "data": {
+    "platform": "instagram",
+    "accountId": "0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f",
+    "sender": {
+      "id": "17841400000000000",
+      "username": "jane.doe"
+    },
+    "text": "Hi, is the guide still free?",
+    "messageId": "aWdfZAG1faXRlbToxOklHTWVzc2FnZAUlE"
+  }
+}

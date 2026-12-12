@@ -1,0 +1,38 @@
+{
+  "name": "autodm/autodm-sdk",
+  "description": "Official PHP SDK for the AutoDM public API and webhooks.",
+  "type": "library",
+  "license": "Apache-2.0",
+  "keywords": ["autodm", "instagram", "whatsapp", "automation", "webhooks", "sdk"],
+  "homepage": "https://autodm.live/developers",
+  "support": {
+    "issues": "https://github.com/Autodm-live/autodm-sdk/issues",
+    "docs": "https://docs.autodm.live/public-api/",
+    "source": "https://github.com/Autodm-live/autodm-sdk/tree/main/sdks/php"
+  },
+  "authors": [{ "name": "AutoDM", "email": "support@autodm.live" }],
+  "require": {
+    "php": ">=8.2",
+    "ext-json": "*",
+    "guzzlehttp/guzzle": "^7.8",
+    "psr/http-client": "^1.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.5",
+    "phpstan/phpstan": "^2.1"
+  },
+  "autoload": {
+    "psr-4": { "AutoDM\\": "src/" }
+  },
+  "autoload-dev": {
+    "psr-4": { "AutoDM\\Tests\\": "tests/" }
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": { "php": "8.2.0" }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "analyse": "phpstan analyse"
+  }
+}

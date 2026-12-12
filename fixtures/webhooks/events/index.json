@@ -1,0 +1,18 @@
+[
+  "automation.sent",
+  "comment.received",
+  "contact.created",
+  "contact.updated",
+  "lead.captured",
+  "link.clicked",
+  "message.received",
+  "shop.membership.ended",
+  "shop.membership.started",
+  "shop.order.paid",
+  "shop.order.refunded",
+  "shop.order.shipped",
+  "tag.added",
+  "whatsapp.consent.changed",
+  "whatsapp.message.status",
+  "whatsapp.order.received"
+]

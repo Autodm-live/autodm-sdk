@@ -1,0 +1,12 @@
+# Toolchains used to build and test every SDK. `mise install` sets them all up.
+# Floors the SDKs support are in docs/ARCHITECTURE.md; these are the versions CI develops on.
+[tools]
+node = "22"
+pnpm = "10.15.1"
+python = "3.13"
+uv = "0.12"
+go = "1.24"
+rust = "1.85"
+java = "temurin-21"
+gradle = "8.14"
+php = "8.4"

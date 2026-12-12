@@ -1,0 +1,14 @@
+{
+  "id": "evt_sample_whatsapp_message_status",
+  "type": "whatsapp.message.status",
+  "createdAt": "2026-12-12T11:05:00.000Z",
+  "data": {
+    "accountId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d",
+    "messageId": "wamid.HBgMOTE5ODc2NTQzMjEwFQIAERgSQjdGQjA2RDc5QjcyNkY0RkYzAA==",
+    "recipientId": "919876543210",
+    "status": "delivered",
+    "error": null,
+    "apiMessageId": "8f7e6d5c-4b3a-4c2d-9e1f-0a9b8c7d6e5f",
+    "timestamp": "2026-12-12T11:05:00.000Z"
+  }
+}

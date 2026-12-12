@@ -1,0 +1,49 @@
+[package]
+name = "autodm-sdk"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Official Rust SDK for the AutoDM public API and webhooks."
+license = "Apache-2.0"
+repository = "https://github.com/Autodm-live/autodm-sdk"
+homepage = "https://autodm.live/developers"
+documentation = "https://docs.rs/autodm-sdk"
+readme = "README.md"
+keywords = ["autodm", "instagram", "whatsapp", "webhooks", "sdk"]
+categories = ["api-bindings", "web-programming::http-client"]
+include = ["src/**/*.rs", "Cargo.toml", "README.md", "LICENSE"]
+
+[lib]
+name = "autodm_sdk"
+
+[features]
+default = ["rustls"]
+rustls = ["reqwest/rustls"]
+native-tls = ["reqwest/native-tls"]
+
+[dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "http2", "system-proxy"] }
+serde = { version = "1.0.200", features = ["derive"] }
+serde_json = "1.0.120"
+serde_with = { version = "3", default-features = false, features = ["macros"] }
+uuid = { version = "1", features = ["serde", "v4"] }
+thiserror = "2"
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+fastrand = "2"
+tokio = { version = "1.38", features = ["time"] }
+url = "2"
+httpdate = "1"
+
+[dev-dependencies]
+tokio = { version = "1.38", features = ["macros", "rt-multi-thread", "time"] }
+wiremock = ">=0.6, <0.6.5" # 0.6.5 needs Rust 1.88 without declaring it
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

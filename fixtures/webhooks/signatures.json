@@ -1,0 +1,148 @@
+{
+  "description": "Shared webhook signature test vectors. Every SDK must give the same result for every case. Header: AutoDM-Signature. Signed content: \"<t>.<raw body>\" as UTF-8, HMAC-SHA256, lowercase hex, keyed with the full whsec_ secret.",
+  "secret": "whsec_test_not_a_real_secret",
+  "toleranceSeconds": 300,
+  "cases": [
+    {
+      "name": "valid signature",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537530,
+      "expect": "ok"
+    },
+    {
+      "name": "valid at the edge of the tolerance",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537800,
+      "expect": "ok"
+    },
+    {
+      "name": "one of several v1 signatures matches",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v1=812fce4fb6f1d861fa5a83333e446e3851092ec66b381918ff9ee775b5499ce9,v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537500,
+      "expect": "ok"
+    },
+    {
+      "name": "unknown schemes are ignored",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v0=deadbeef,v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537500,
+      "expect": "ok"
+    },
+    {
+      "name": "spaces around parts are allowed",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": " t=1765537500 , v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318 ",
+      "now": 1765537500,
+      "expect": "ok"
+    },
+    {
+      "name": "payload changed",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"john.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537500,
+      "expect": {
+        "error": "no_matching_signature"
+      }
+    },
+    {
+      "name": "wrong secret",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v1=6e23df420e063b3b4cd0ec630f2a6747cefdc7737132d2f814552e679e95c6a2",
+      "now": 1765537500,
+      "expect": {
+        "error": "no_matching_signature"
+      }
+    },
+    {
+      "name": "timestamp in header changed",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537501,v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537500,
+      "expect": {
+        "error": "no_matching_signature"
+      }
+    },
+    {
+      "name": "uppercase hex is not accepted",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v1=C8A0429780F8DD0ABF116B5983D5C844B7C602EE9689E75990CCC12CEA035318",
+      "now": 1765537500,
+      "expect": {
+        "error": "no_matching_signature"
+      }
+    },
+    {
+      "name": "too old",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537801,
+      "expect": {
+        "error": "timestamp_outside_tolerance"
+      }
+    },
+    {
+      "name": "too far in the future",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537199,
+      "expect": {
+        "error": "timestamp_outside_tolerance"
+      }
+    },
+    {
+      "name": "empty header",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "",
+      "now": 1765537500,
+      "expect": {
+        "error": "malformed_header"
+      }
+    },
+    {
+      "name": "no timestamp",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537500,
+      "expect": {
+        "error": "malformed_header"
+      }
+    },
+    {
+      "name": "timestamp is not a number",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=abc,v1=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537500,
+      "expect": {
+        "error": "malformed_header"
+      }
+    },
+    {
+      "name": "no v1 signature",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"jane.doe\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v0=c8a0429780f8dd0abf116b5983d5c844b7c602ee9689e75990ccc12cea035318",
+      "now": 1765537500,
+      "expect": {
+        "error": "malformed_header"
+      }
+    },
+    {
+      "name": "signed body is not JSON",
+      "payload": "not json",
+      "header": "t=1765537500,v1=49e672abbdaa983806c3b79d550569d191329bac60e9423a1f59b60268a4bbbb",
+      "now": 1765537500,
+      "expect": {
+        "error": "invalid_payload"
+      }
+    },
+    {
+      "name": "non-ASCII payload is signed as UTF-8",
+      "payload": "{\"id\":\"evt_sample_contact_created\",\"type\":\"contact.created\",\"createdAt\":\"2026-12-12T11:05:00.000Z\",\"data\":{\"contact\":{\"id\":\"7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10\",\"platform\":\"instagram\",\"accountId\":\"0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f\",\"recipientId\":\"17841400000000000\",\"username\":\"zoë.ñ ✓\",\"tags\":[\"lead\",\"ebook\"],\"fields\":{\"email\":\"jane@example.com\",\"name\":\"Jane\"},\"lastAutomationId\":\"5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e\",\"createdAt\":\"2026-11-28T09:30:00.000Z\",\"updatedAt\":\"2026-11-28T09:31:12.000Z\"}}}",
+      "header": "t=1765537500,v1=14bd9e98cbcd732326f4b0209daf1cbc4c64f733d00434ee1bcaf291b6061938",
+      "now": 1765537500,
+      "expect": "ok"
+    }
+  ]
+}

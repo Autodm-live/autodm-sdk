@@ -1,0 +1,6475 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AutoDM Public API",
+    "version": "1.0.0",
+    "description": "Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and send templates, text and products under /whatsapp."
+  },
+  "servers": [
+    {
+      "url": "https://api.autodm.live/public/v1",
+      "description": "Production"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Automations"
+    },
+    {
+      "name": "Templates"
+    },
+    {
+      "name": "Docs"
+    },
+    {
+      "name": "WhatsApp"
+    },
+    {
+      "name": "Webhooks",
+      "description": "Events AutoDM posts to your endpoints. Add endpoints in Integrations."
+    }
+  ],
+  "paths": {
+    "/openapi.json": {
+      "get": {
+        "tags": [
+          "Docs"
+        ],
+        "operationId": "getOpenApi",
+        "summary": "OpenAPI document",
+        "description": "This document. No API key is required.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3 document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automations": {
+      "get": {
+        "tags": [
+          "Automations"
+        ],
+        "operationId": "listAutomations",
+        "summary": "List automations",
+        "description": "Newest automations first. Auto-DM records are not included.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of automations",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, or the client IP is not allowlisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Automations"
+        ],
+        "operationId": "createAutomation",
+        "summary": "Create an automation",
+        "description": "Requires a write key. replyWith set to AI, and aiAnswersRest, are rejected.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created automation",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, or the client IP is not allowlisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automations/{id}": {
+      "get": {
+        "tags": [
+          "Automations"
+        ],
+        "operationId": "getAutomation",
+        "summary": "Get an automation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Automation",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, or the client IP is not allowlisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automations/{id}/pause": {
+      "post": {
+        "tags": [
+          "Automations"
+        ],
+        "operationId": "pauseAutomation",
+        "summary": "Pause an automation",
+        "description": "Requires a write key. Sets the automation to DISABLED.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Paused automation",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, or the client IP is not allowlisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automations/{id}/resume": {
+      "post": {
+        "tags": [
+          "Automations"
+        ],
+        "operationId": "resumeAutomation",
+        "summary": "Resume an automation",
+        "description": "Requires a write key. Sets the automation to ACTIVE.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Resumed automation",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Automation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, or the client IP is not allowlisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automations/{id}/stats": {
+      "get": {
+        "tags": [
+          "Automations"
+        ],
+        "operationId": "getAutomationStats",
+        "summary": "Automation counts",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trigger, sent, and failure counts",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationStats"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, or the client IP is not allowlisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates": {
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "listTemplates",
+        "summary": "List templates",
+        "description": "Newest templates first. Discord-only templates are not included. The first read can create starter templates.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of templates",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, or the client IP is not allowlisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "createTemplate",
+        "summary": "Create a template",
+        "description": "Requires a write key. An account can have up to 200 templates.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created template",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Template"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, or the client IP is not allowlisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/templates/{id}": {
+      "get": {
+        "tags": [
+          "Templates"
+        ],
+        "operationId": "getTemplate",
+        "summary": "Get a template",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Template",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Template"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, or the client IP is not allowlisted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/accounts": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "listWhatsAppAccounts",
+        "summary": "List WhatsApp numbers",
+        "description": "The WhatsApp Business numbers connected to this account.",
+        "responses": {
+          "200": {
+            "description": "Numbers",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accounts"
+                  ],
+                  "properties": {
+                    "accounts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WhatsAppAccount"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/templates": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "listWhatsAppTemplates",
+        "summary": "List WhatsApp templates",
+        "description": "Templates of one number with their variables in order. Only templates with sendable true can be sent. Variables whose fillsFrom is first_name, full_name or phone are filled from the contact when you leave their value empty.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": true,
+            "description": "The WhatsApp number, from GET /whatsapp/accounts.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Templates",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "templates"
+                  ],
+                  "properties": {
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WhatsAppTemplate"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/contacts": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "listWhatsAppContacts",
+        "summary": "List WhatsApp contacts",
+        "description": "Contacts of one number, most recently updated first.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": true,
+            "description": "The WhatsApp number, from GET /whatsapp/accounts.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Part of a name, phone number or username.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "description": "Only contacts with this tag.",
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          {
+            "name": "consent",
+            "in": "query",
+            "required": false,
+            "description": "consented: agreed to marketing and did not opt out. opted_out: asked to stop marketing.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "consented",
+                "opted_out"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of contacts",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "contacts",
+                    "total",
+                    "page",
+                    "limit",
+                    "totalPages"
+                  ],
+                  "properties": {
+                    "contacts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WhatsAppContact"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "totalPages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "createWhatsAppContact",
+        "summary": "Create a WhatsApp contact",
+        "description": "Adds a person to a number. Set marketingConsent only when the person agreed to receive marketing messages from you; it is recorded in their consent history with its source.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsAppContactCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Contact",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppContact"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/contacts/{id}": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "getWhatsAppContact",
+        "summary": "Get a WhatsApp contact",
+        "description": "One contact.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contact",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppContact"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "updateWhatsAppContact",
+        "summary": "Update a WhatsApp contact",
+        "description": "Changes the name, tags (the whole list), custom fields (the whole object) or consent. marketingConsent false removes recorded consent. marketingOptedOut false puts a person who sent STOP back on the marketing list: only do this when they asked for it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsAppContactUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Contact",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppContact"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "deleteWhatsAppContact",
+        "summary": "Delete a WhatsApp contact",
+        "description": "Removes the contact and its consent history.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/messages": {
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "sendWhatsAppMessage",
+        "summary": "Send a WhatsApp message",
+        "description": "Sends one message and returns it with status ACCEPTED (WhatsApp took it). Status updates arrive with GET /whatsapp/messages/{id} and the whatsapp.message.status webhook. A template can be sent at any time. A marketing template needs the contact's recorded marketing consent, and is refused for people who opted out. A new phone number gets a contact. text and products can only be sent within 24 hours of the person's last message. Send idempotencyKey (up to 200 characters) to retry safely: the same key returns the first result and never sends twice. The same key with a different body is refused. Error codes in \"error\": WHATSAPP_NOT_CONNECTED, CONTACT_NOT_FOUND, NO_MARKETING_CONSENT, MARKETING_OPTED_OUT, REPLY_WINDOW_CLOSED, TEMPLATE_NOT_SENDABLE, INVALID_MESSAGE, IDEMPOTENCY_KEY_REUSED, SEND_IN_PROGRESS, REJECTED_BY_WHATSAPP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsAppMessageSend"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Message",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The number, contact or template was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The number is not connected, or a message with this idempotencyKey is still being sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The message cannot be sent: no marketing consent, opted out, the 24 hour window is closed, the template is not sendable, or WhatsApp refused it (details.message holds the stored message).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "listWhatsAppMessages",
+        "summary": "List messages sent with the API",
+        "description": "Messages sent through this API, newest first. They are kept for 90 days.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "description": "The WhatsApp number, from GET /whatsapp/accounts.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only messages with this status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "ACCEPTED",
+                "SENT",
+                "DELIVERED",
+                "READ",
+                "FAILED"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of messages",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "messages",
+                    "total",
+                    "page",
+                    "limit",
+                    "totalPages"
+                  ],
+                  "properties": {
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WhatsAppMessage"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "totalPages": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/messages/{id}": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "getWhatsAppMessage",
+        "summary": "Get a message",
+        "description": "One message sent with the API, with its delivery status.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Message",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The record was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "API key from Developer settings. Example: Authorization: Bearer adpk_..."
+      }
+    },
+    "parameters": {
+      "id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "page": {
+        "name": "page",
+        "in": "query",
+        "required": false,
+        "description": "Page number. Values below 1 are treated as 1.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "description": "Page size. Defaults to 25. Values above 100 are capped at 100. Values below 1 use the default.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 25
+        }
+      }
+    },
+    "headers": {
+      "RateLimitPolicy": {
+        "schema": {
+          "type": "string"
+        },
+        "description": "Request limit and window, for example 60;w=60."
+      },
+      "RateLimitLimit": {
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "RateLimitRemaining": {
+        "schema": {
+          "type": "integer"
+        }
+      },
+      "RateLimitReset": {
+        "schema": {
+          "type": "integer"
+        },
+        "description": "Seconds until the window resets."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "statusCode",
+          "message",
+          "error",
+          "timestamp",
+          "path"
+        ],
+        "properties": {
+          "statusCode": {
+            "type": "integer"
+          },
+          "message": {
+            "description": "What went wrong. A list when several fields are invalid.",
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "error": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
+      "AutomationTrigger": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "COMMENT",
+              "DIRECT_MESSAGE",
+              "STORY_REPLY",
+              "STORY_MENTION",
+              "START_LINK",
+              "MENTION",
+              "REACTION",
+              "NEW_MEMBER",
+              "SLASH_COMMAND",
+              "SERVER_BOOST",
+              "MEMBER_LEAVE"
+            ]
+          },
+          "keyword": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matchType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "CONTAINS",
+              "EXACT",
+              null
+            ]
+          },
+          "mediaTargetType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ALL_POSTS",
+              "SPECIFIC_POST",
+              null
+            ]
+          }
+        }
+      },
+      "AutomationAction": {
+        "type": "object",
+        "properties": {
+          "responseType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "DM_ONLY",
+              "COMMENT_ONLY",
+              "BOTH",
+              null
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "commentReplyText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dmTemplateId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "commentReplyTemplateId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "Automation": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "platform",
+          "status",
+          "triggerCount",
+          "sentCount",
+          "failCount",
+          "trigger",
+          "action"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "INSTAGRAM",
+              "FACEBOOK",
+              "TELEGRAM",
+              "THREADS",
+              "X",
+              "TIKTOK",
+              "DISCORD"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ]
+          },
+          "triggerCount": {
+            "type": "integer"
+          },
+          "sentCount": {
+            "type": "integer"
+          },
+          "failCount": {
+            "type": "integer"
+          },
+          "trigger": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AutomationTrigger"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "action": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AutomationAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "AutomationPage": {
+        "type": "object",
+        "required": [
+          "automations",
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ],
+        "properties": {
+          "automations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Automation"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        }
+      },
+      "AutomationStats": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "triggerCount",
+          "sentCount",
+          "failCount"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ]
+          },
+          "triggerCount": {
+            "type": "integer"
+          },
+          "sentCount": {
+            "type": "integer"
+          },
+          "failCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "AutomationCreate": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "INSTAGRAM",
+              "FACEBOOK",
+              "TELEGRAM",
+              "THREADS",
+              "X",
+              "TIKTOK",
+              "DISCORD"
+            ]
+          },
+          "instagramAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facebookPageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "telegramBotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "threadsAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "xAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "discordBotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "triggerType": {
+            "type": "string",
+            "enum": [
+              "COMMENT",
+              "DIRECT_MESSAGE",
+              "STORY_REPLY",
+              "STORY_MENTION",
+              "START_LINK",
+              "MENTION",
+              "REACTION",
+              "NEW_MEMBER",
+              "SLASH_COMMAND",
+              "SERVER_BOOST",
+              "MEMBER_LEAVE"
+            ]
+          },
+          "keyword": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "matchType": {
+            "type": "string",
+            "enum": [
+              "CONTAINS",
+              "EXACT"
+            ]
+          },
+          "mediaTargetType": {
+            "type": "string",
+            "enum": [
+              "ALL_POSTS",
+              "SPECIFIC_POST"
+            ]
+          },
+          "specificMediaId": {
+            "type": "string"
+          },
+          "responseType": {
+            "type": "string",
+            "enum": [
+              "DM_ONLY",
+              "COMMENT_ONLY",
+              "BOTH"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "commentReplyText": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "dmTemplateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "commentReplyTemplateId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "TemplateMessage": {
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "DM",
+              "COMMENT_REPLY"
+            ]
+          }
+        }
+      },
+      "CarouselCard": {
+        "type": "object",
+        "required": [
+          "title",
+          "imageUrl",
+          "buttonTitle",
+          "buttonUrl"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "subtitle": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "buttonTitle": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "buttonUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "TemplateButton": {
+        "type": "object",
+        "required": [
+          "type",
+          "title"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "web_url",
+              "postback",
+              "quick_reply"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "payload": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      },
+      "Template": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "format",
+          "messages"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "CAROUSEL",
+              "MEDIA"
+            ]
+          },
+          "platformRestriction": {
+            "type": "string",
+            "enum": [
+              "ALL",
+              "INSTAGRAM_ONLY",
+              "FACEBOOK_ONLY",
+              "DISCORD_ONLY",
+              "NOT_DISCORD"
+            ]
+          },
+          "carouselCards": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CarouselCard"
+            }
+          },
+          "buttons": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TemplateButton"
+            }
+          },
+          "mediaAttachment": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Stored media file: url, type (image, video, audio, or file), fileName, fileSize, mimeType."
+          },
+          "timeRouting": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Optional time windows for which message variation to send."
+          },
+          "platformStyles": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Platform-specific look. Discord uses a discord embed object."
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateMessage"
+            }
+          }
+        }
+      },
+      "TemplatePage": {
+        "type": "object",
+        "required": [
+          "templates",
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ],
+        "properties": {
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Template"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "totalPages": {
+            "type": "integer"
+          }
+        }
+      },
+      "TemplateCreate": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "CAROUSEL",
+              "MEDIA"
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/TemplateMessage"
+            }
+          },
+          "carouselCards": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/CarouselCard"
+            }
+          },
+          "buttons": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/TemplateButton"
+            }
+          },
+          "mediaAttachment": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "timeRouting": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "platformStyles": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      },
+      "WhatsAppAccount": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "qualityRating": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "messagingLimit": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "catalogId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "WhatsAppTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "MARKETING",
+              "UTILITY",
+              "AUTHENTICATION"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "sendable": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "integer"
+                },
+                "part": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "cardIndex": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "fillsFrom": {
+                  "type": "string",
+                  "enum": [
+                    "custom",
+                    "first_name",
+                    "full_name",
+                    "phone"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "WhatsAppContact": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "whatsappAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bsuid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "string"
+          },
+          "marketingConsentAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "marketingConsentSource": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "marketingOptedOut": {
+            "type": "boolean"
+          },
+          "lastInboundAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "windowOpen": {
+            "type": "boolean",
+            "description": "True while text and products can be sent (24 hours after their last message)."
+          },
+          "lastCampaignAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "optInAskedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "optInDeclinedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WhatsAppContactCreate": {
+        "type": "object",
+        "required": [
+          "whatsappAccountId",
+          "phone"
+        ],
+        "properties": {
+          "whatsappAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phone": {
+            "type": "string",
+            "description": "With the country code, for example +91 98765 43210."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string"
+            }
+          },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "marketingConsent": {
+            "type": "boolean"
+          },
+          "consentSource": {
+            "type": "string",
+            "enum": [
+              "CSV_IMPORT",
+              "MANUAL",
+              "WEBSITE_FORM",
+              "CHAT_BUTTON",
+              "CHAT_OPT_IN",
+              "IN_STORE",
+              "CHECKOUT",
+              "EXISTING_CUSTOMER",
+              "OTHER",
+              "API"
+            ],
+            "description": "Where the person agreed. Defaults to API."
+          }
+        }
+      },
+      "WhatsAppContactUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string"
+            }
+          },
+          "customFields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "marketingConsent": {
+            "type": "boolean"
+          },
+          "consentSource": {
+            "type": "string",
+            "enum": [
+              "CSV_IMPORT",
+              "MANUAL",
+              "WEBSITE_FORM",
+              "CHAT_BUTTON",
+              "CHAT_OPT_IN",
+              "IN_STORE",
+              "CHECKOUT",
+              "EXISTING_CUSTOMER",
+              "OTHER",
+              "API"
+            ],
+            "description": "Where the person agreed. Defaults to API."
+          },
+          "marketingOptedOut": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WhatsAppProducts": {
+        "type": "object",
+        "required": [
+          "kind",
+          "body"
+        ],
+        "description": "Products from the catalog connected to the number. catalog: a button that opens the catalog. product: one product (retailerId). product_list: up to 30 products in up to 10 sections, with a header.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "catalog",
+              "product",
+              "product_list"
+            ]
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "footer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "header": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "thumbnailRetailerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retailerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "retailerIds"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "maxLength": 24
+                },
+                "retailerIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "WhatsAppMessageSend": {
+        "type": "object",
+        "required": [
+          "accountId"
+        ],
+        "description": "Send one of template, text or products, to a phone number (to) or an existing contact (contactId).",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "to": {
+            "type": "string",
+            "description": "Phone number with the country code."
+          },
+          "contactId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "template",
+              "text",
+              "products"
+            ],
+            "description": "Optional: taken from the field you send."
+          },
+          "template": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string",
+                "description": "Needed with name when the template exists in more than one language."
+              },
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "description": "One value per variable, in order. Leave a value empty to fill it from the contact where the template says so."
+              }
+            }
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "products": {
+            "$ref": "#/components/schemas/WhatsAppProducts"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "WhatsAppMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contactId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "to": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "template",
+              "text",
+              "products"
+            ]
+          },
+          "templateId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACCEPTED",
+              "SENT",
+              "DELIVERED",
+              "READ",
+              "FAILED"
+            ]
+          },
+          "messageId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The WhatsApp message id (wamid), also sent in webhooks."
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "code": {
+                "oneOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "idempotencyKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sentAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "deliveredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "readAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "failedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "WebhookPerson": {
+        "type": "object",
+        "required": [
+          "id",
+          "username"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The person's id on the platform"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "WebhookAutomationRef": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "WebhookContact": {
+        "type": "object",
+        "required": [
+          "id",
+          "platform",
+          "accountId",
+          "recipientId",
+          "username",
+          "tags",
+          "fields",
+          "lastAutomationId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recipientId": {
+            "type": "string"
+          },
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Answers saved by flows, by field name (email, phone, name ...)"
+          },
+          "lastAutomationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "marketingConsent": {
+            "type": "boolean"
+          },
+          "marketingOptedOut": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WebhookShopStore": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        }
+      },
+      "WebhookShopOrderItem": {
+        "type": "object",
+        "required": [
+          "listingId",
+          "type",
+          "title",
+          "variant",
+          "quantity",
+          "lineTotalMinor"
+        ],
+        "properties": {
+          "listingId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "variant": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "lineTotalMinor": {
+            "type": "integer"
+          }
+        }
+      },
+      "WebhookShopOrder": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "paymentStatus",
+          "paymentMethod",
+          "currency",
+          "subtotalMinor",
+          "discountMinor",
+          "shippingMinor",
+          "totalMinor",
+          "paidMinor",
+          "refundedMinor",
+          "couponCode",
+          "buyer",
+          "shippingAddress",
+          "items",
+          "courierName",
+          "trackingUrl",
+          "orderUrl",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "paymentStatus": {
+            "type": "string"
+          },
+          "paymentMethod": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "subtotalMinor": {
+            "type": "integer"
+          },
+          "discountMinor": {
+            "type": "integer"
+          },
+          "shippingMinor": {
+            "type": "integer"
+          },
+          "totalMinor": {
+            "type": "integer"
+          },
+          "paidMinor": {
+            "type": "integer"
+          },
+          "refundedMinor": {
+            "type": "integer"
+          },
+          "couponCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "buyer": {
+            "type": "object",
+            "required": [
+              "name",
+              "email",
+              "phone"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "shippingAddress": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookShopOrderItem"
+            }
+          },
+          "courierName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "trackingUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "orderUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The buyer's order page (without its access token)"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A Shop order. Amounts are in the store currency's minor units (paise, cents)."
+      },
+      "WebhookShopMembership": {
+        "type": "object",
+        "required": [
+          "id",
+          "listingId",
+          "title",
+          "interval",
+          "amountMinor",
+          "currency",
+          "status",
+          "currentPeriodEnd",
+          "endedReason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "listingId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "string",
+            "description": "MONTH or YEAR"
+          },
+          "amountMinor": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "currentPeriodEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endedReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "cancelled, unpaid, refunded or completed; null while active"
+          }
+        }
+      },
+      "WebhookWhatsAppOrderItem": {
+        "type": "object",
+        "required": [
+          "retailerId",
+          "name",
+          "quantity",
+          "itemPrice",
+          "currency"
+        ],
+        "properties": {
+          "retailerId": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "itemPrice": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "WebhookWhatsAppOrder": {
+        "type": "object",
+        "required": [
+          "id",
+          "catalogId",
+          "items",
+          "total",
+          "currency",
+          "note",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "catalogId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookWhatsAppOrderItem"
+            }
+          },
+          "total": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ContactCreatedData": {
+        "type": "object",
+        "required": [
+          "contact"
+        ],
+        "properties": {
+          "contact": {
+            "$ref": "#/components/schemas/WebhookContact"
+          }
+        }
+      },
+      "ContactCreatedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "contact.created"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/ContactCreatedData"
+          }
+        },
+        "description": "A new contact was saved."
+      },
+      "ContactUpdatedData": {
+        "type": "object",
+        "required": [
+          "contact"
+        ],
+        "properties": {
+          "contact": {
+            "$ref": "#/components/schemas/WebhookContact"
+          }
+        }
+      },
+      "ContactUpdatedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "contact.updated"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/ContactUpdatedData"
+          }
+        },
+        "description": "A contact's tags or saved fields changed."
+      },
+      "LeadCapturedData": {
+        "type": "object",
+        "required": [
+          "contact",
+          "email",
+          "phone"
+        ],
+        "properties": {
+          "contact": {
+            "$ref": "#/components/schemas/WebhookContact"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "LeadCapturedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "lead.captured"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/LeadCapturedData"
+          }
+        },
+        "description": "A contact shared an email address or phone number."
+      },
+      "TagAddedData": {
+        "type": "object",
+        "required": [
+          "contact",
+          "tag"
+        ],
+        "properties": {
+          "contact": {
+            "$ref": "#/components/schemas/WebhookContact"
+          },
+          "tag": {
+            "type": "string"
+          }
+        }
+      },
+      "TagAddedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "tag.added"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/TagAddedData"
+          }
+        },
+        "description": "A tag was added to a contact."
+      },
+      "CommentReceivedData": {
+        "type": "object",
+        "required": [
+          "platform",
+          "accountId",
+          "sender",
+          "text",
+          "commentId",
+          "postId"
+        ],
+        "properties": {
+          "platform": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/WebhookPerson"
+          },
+          "text": {
+            "type": "string"
+          },
+          "commentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CommentReceivedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "comment.received"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/CommentReceivedData"
+          }
+        },
+        "description": "Someone commented on a connected post."
+      },
+      "MessageReceivedData": {
+        "type": "object",
+        "required": [
+          "platform",
+          "accountId",
+          "sender",
+          "text",
+          "messageId"
+        ],
+        "properties": {
+          "platform": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/WebhookPerson"
+          },
+          "text": {
+            "type": "string"
+          },
+          "messageId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "MessageReceivedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "message.received"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/MessageReceivedData"
+          }
+        },
+        "description": "Someone sent a direct message."
+      },
+      "AutomationSentData": {
+        "type": "object",
+        "required": [
+          "platform",
+          "accountId",
+          "automation",
+          "recipient"
+        ],
+        "properties": {
+          "platform": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "automation": {
+            "$ref": "#/components/schemas/WebhookAutomationRef"
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/WebhookPerson"
+          }
+        }
+      },
+      "AutomationSentEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "automation.sent"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/AutomationSentData"
+          }
+        },
+        "description": "An automation sent its message."
+      },
+      "LinkClickedData": {
+        "type": "object",
+        "required": [
+          "platform",
+          "automation",
+          "recipientId",
+          "shortLink",
+          "url",
+          "clicks"
+        ],
+        "properties": {
+          "platform": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "automation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebhookAutomationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipientId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The person who got the DM; null for short links, where visitors are anonymous"
+          },
+          "shortLink": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "id",
+              "slug",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "url": {
+            "type": "string",
+            "description": "Where the link goes"
+          },
+          "clicks": {
+            "type": "integer"
+          }
+        }
+      },
+      "LinkClickedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "link.clicked"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/LinkClickedData"
+          }
+        },
+        "description": "A tracked link was clicked."
+      },
+      "ShopOrderPaidData": {
+        "type": "object",
+        "required": [
+          "store",
+          "order"
+        ],
+        "properties": {
+          "store": {
+            "$ref": "#/components/schemas/WebhookShopStore"
+          },
+          "order": {
+            "$ref": "#/components/schemas/WebhookShopOrder"
+          }
+        }
+      },
+      "ShopOrderPaidEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "shop.order.paid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/ShopOrderPaidData"
+          }
+        },
+        "description": "A Shop order was paid."
+      },
+      "ShopOrderShippedData": {
+        "type": "object",
+        "required": [
+          "store",
+          "order"
+        ],
+        "properties": {
+          "store": {
+            "$ref": "#/components/schemas/WebhookShopStore"
+          },
+          "order": {
+            "$ref": "#/components/schemas/WebhookShopOrder"
+          }
+        }
+      },
+      "ShopOrderShippedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "shop.order.shipped"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/ShopOrderShippedData"
+          }
+        },
+        "description": "A Shop order was marked shipped."
+      },
+      "ShopOrderRefundedData": {
+        "type": "object",
+        "required": [
+          "store",
+          "order",
+          "amountMinor"
+        ],
+        "properties": {
+          "store": {
+            "$ref": "#/components/schemas/WebhookShopStore"
+          },
+          "order": {
+            "$ref": "#/components/schemas/WebhookShopOrder"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "description": "This refund. order.refundedMinor is the running total."
+          }
+        }
+      },
+      "ShopOrderRefundedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "shop.order.refunded"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/ShopOrderRefundedData"
+          }
+        },
+        "description": "A Shop order was refunded in full or in part."
+      },
+      "ShopMembershipStartedData": {
+        "type": "object",
+        "required": [
+          "store",
+          "order",
+          "membership"
+        ],
+        "properties": {
+          "store": {
+            "$ref": "#/components/schemas/WebhookShopStore"
+          },
+          "order": {
+            "$ref": "#/components/schemas/WebhookShopOrder"
+          },
+          "membership": {
+            "$ref": "#/components/schemas/WebhookShopMembership"
+          }
+        }
+      },
+      "ShopMembershipStartedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "shop.membership.started"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/ShopMembershipStartedData"
+          }
+        },
+        "description": "A membership started. order is its first purchase."
+      },
+      "ShopMembershipEndedData": {
+        "type": "object",
+        "required": [
+          "store",
+          "order",
+          "membership"
+        ],
+        "properties": {
+          "store": {
+            "$ref": "#/components/schemas/WebhookShopStore"
+          },
+          "order": {
+            "$ref": "#/components/schemas/WebhookShopOrder"
+          },
+          "membership": {
+            "$ref": "#/components/schemas/WebhookShopMembership"
+          }
+        }
+      },
+      "ShopMembershipEndedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "shop.membership.ended"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/ShopMembershipEndedData"
+          }
+        },
+        "description": "A membership ended."
+      },
+      "WhatsAppMessageStatusData": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "messageId",
+          "recipientId",
+          "status",
+          "error",
+          "apiMessageId",
+          "timestamp"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": "string"
+          },
+          "recipientId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "delivered",
+              "read",
+              "failed"
+            ]
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "apiMessageId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WhatsAppMessageStatusEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "whatsapp.message.status"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/WhatsAppMessageStatusData"
+          }
+        },
+        "description": "A WhatsApp message was sent, delivered, read, or failed."
+      },
+      "WhatsAppOrderReceivedData": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "contact",
+          "order"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contact": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebhookContact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "order": {
+            "$ref": "#/components/schemas/WebhookWhatsAppOrder"
+          }
+        }
+      },
+      "WhatsAppOrderReceivedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "whatsapp.order.received"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/WhatsAppOrderReceivedData"
+          }
+        },
+        "description": "A customer sent an order from the WhatsApp catalog."
+      },
+      "WhatsAppConsentChangedData": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "contact",
+          "action",
+          "source",
+          "marketingConsent",
+          "at"
+        ],
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contact": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WebhookContact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "GRANTED",
+              "DECLINED",
+              "REVOKED",
+              "RESTORED",
+              "REMOVED"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "marketingConsent": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WhatsAppConsentChangedEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "createdAt",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "evt_ id. The same on every retry, so receivers can ignore repeats."
+          },
+          "type": {
+            "type": "string",
+            "const": "whatsapp.consent.changed"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "test": {
+            "type": "boolean",
+            "description": "True for the sample sent by \"Send test\"."
+          },
+          "data": {
+            "$ref": "#/components/schemas/WhatsAppConsentChangedData"
+          }
+        },
+        "description": "A contact's WhatsApp marketing consent changed."
+      },
+      "WebhookEvent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ContactCreatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactUpdatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/LeadCapturedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/TagAddedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CommentReceivedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/MessageReceivedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/AutomationSentEvent"
+          },
+          {
+            "$ref": "#/components/schemas/LinkClickedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ShopOrderPaidEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ShopOrderShippedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ShopOrderRefundedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ShopMembershipStartedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ShopMembershipEndedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsAppMessageStatusEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsAppOrderReceivedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/WhatsAppConsentChangedEvent"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "contact.created": "#/components/schemas/ContactCreatedEvent",
+            "contact.updated": "#/components/schemas/ContactUpdatedEvent",
+            "lead.captured": "#/components/schemas/LeadCapturedEvent",
+            "tag.added": "#/components/schemas/TagAddedEvent",
+            "comment.received": "#/components/schemas/CommentReceivedEvent",
+            "message.received": "#/components/schemas/MessageReceivedEvent",
+            "automation.sent": "#/components/schemas/AutomationSentEvent",
+            "link.clicked": "#/components/schemas/LinkClickedEvent",
+            "shop.order.paid": "#/components/schemas/ShopOrderPaidEvent",
+            "shop.order.shipped": "#/components/schemas/ShopOrderShippedEvent",
+            "shop.order.refunded": "#/components/schemas/ShopOrderRefundedEvent",
+            "shop.membership.started": "#/components/schemas/ShopMembershipStartedEvent",
+            "shop.membership.ended": "#/components/schemas/ShopMembershipEndedEvent",
+            "whatsapp.message.status": "#/components/schemas/WhatsAppMessageStatusEvent",
+            "whatsapp.order.received": "#/components/schemas/WhatsAppOrderReceivedEvent",
+            "whatsapp.consent.changed": "#/components/schemas/WhatsAppConsentChangedEvent"
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "contact.created": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onContactCreated",
+        "summary": "A new contact was saved.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "contact.created"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCreatedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_contact_created",
+                    "type": "contact.created",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "contact": {
+                        "id": "7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10",
+                        "platform": "instagram",
+                        "accountId": "0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f",
+                        "recipientId": "17841400000000000",
+                        "username": "jane.doe",
+                        "tags": [
+                          "lead",
+                          "ebook"
+                        ],
+                        "fields": {
+                          "email": "jane@example.com",
+                          "name": "Jane"
+                        },
+                        "lastAutomationId": "5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+                        "createdAt": "2026-11-28T09:30:00.000Z",
+                        "updatedAt": "2026-11-28T09:31:12.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "contact.updated": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onContactUpdated",
+        "summary": "A contact's tags or saved fields changed.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "contact.updated"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_contact_updated",
+                    "type": "contact.updated",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "contact": {
+                        "id": "7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10",
+                        "platform": "instagram",
+                        "accountId": "0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f",
+                        "recipientId": "17841400000000000",
+                        "username": "jane.doe",
+                        "tags": [
+                          "lead",
+                          "ebook"
+                        ],
+                        "fields": {
+                          "email": "jane@example.com",
+                          "name": "Jane"
+                        },
+                        "lastAutomationId": "5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+                        "createdAt": "2026-11-28T09:30:00.000Z",
+                        "updatedAt": "2026-11-28T09:31:12.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "lead.captured": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onLeadCaptured",
+        "summary": "A contact shared an email address or phone number.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "lead.captured"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadCapturedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_lead_captured",
+                    "type": "lead.captured",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "contact": {
+                        "id": "7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10",
+                        "platform": "instagram",
+                        "accountId": "0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f",
+                        "recipientId": "17841400000000000",
+                        "username": "jane.doe",
+                        "tags": [
+                          "lead",
+                          "ebook"
+                        ],
+                        "fields": {
+                          "email": "jane@example.com",
+                          "name": "Jane"
+                        },
+                        "lastAutomationId": "5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+                        "createdAt": "2026-11-28T09:30:00.000Z",
+                        "updatedAt": "2026-11-28T09:31:12.000Z"
+                      },
+                      "email": "jane@example.com",
+                      "phone": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "tag.added": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onTagAdded",
+        "summary": "A tag was added to a contact.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "tag.added"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TagAddedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_tag_added",
+                    "type": "tag.added",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "contact": {
+                        "id": "7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10",
+                        "platform": "instagram",
+                        "accountId": "0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f",
+                        "recipientId": "17841400000000000",
+                        "username": "jane.doe",
+                        "tags": [
+                          "lead",
+                          "ebook"
+                        ],
+                        "fields": {
+                          "email": "jane@example.com",
+                          "name": "Jane"
+                        },
+                        "lastAutomationId": "5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+                        "createdAt": "2026-11-28T09:30:00.000Z",
+                        "updatedAt": "2026-11-28T09:31:12.000Z"
+                      },
+                      "tag": "ebook"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "comment.received": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onCommentReceived",
+        "summary": "Someone commented on a connected post.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "comment.received"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommentReceivedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_comment_received",
+                    "type": "comment.received",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "platform": "instagram",
+                      "accountId": "0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f",
+                      "sender": {
+                        "id": "17841400000000000",
+                        "username": "jane.doe"
+                      },
+                      "text": "GUIDE",
+                      "commentId": "18000000000000000",
+                      "postId": "17900000000000000"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "message.received": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onMessageReceived",
+        "summary": "Someone sent a direct message.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "message.received"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageReceivedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_message_received",
+                    "type": "message.received",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "platform": "instagram",
+                      "accountId": "0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f",
+                      "sender": {
+                        "id": "17841400000000000",
+                        "username": "jane.doe"
+                      },
+                      "text": "Hi, is the guide still free?",
+                      "messageId": "aWdfZAG1faXRlbToxOklHTWVzc2FnZAUlE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "automation.sent": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onAutomationSent",
+        "summary": "An automation sent its message.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "automation.sent"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationSentEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_automation_sent",
+                    "type": "automation.sent",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "platform": "instagram",
+                      "accountId": "0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f",
+                      "automation": {
+                        "id": "5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+                        "name": "Free guide"
+                      },
+                      "recipient": {
+                        "id": "17841400000000000",
+                        "username": "jane.doe"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "link.clicked": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onLinkClicked",
+        "summary": "A tracked link was clicked.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "link.clicked"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkClickedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_link_clicked",
+                    "type": "link.clicked",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "platform": "instagram",
+                      "automation": {
+                        "id": "5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+                        "name": "Free guide"
+                      },
+                      "recipientId": "17841400000000000",
+                      "shortLink": null,
+                      "url": "https://example.com/guide",
+                      "clicks": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "shop.order.paid": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onShopOrderPaid",
+        "summary": "A Shop order was paid.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "shop.order.paid"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopOrderPaidEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_shop_order_paid",
+                    "type": "shop.order.paid",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "store": {
+                        "id": "3f1e2d4c-5b6a-4789-8c0d-1e2f3a4b5c6d",
+                        "name": "Jane's Studio",
+                        "slug": "janes-studio"
+                      },
+                      "order": {
+                        "id": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "number": 1042,
+                        "status": "CONFIRMED",
+                        "paymentStatus": "PAID",
+                        "paymentMethod": "ONLINE",
+                        "currency": "INR",
+                        "subtotalMinor": 49900,
+                        "discountMinor": 5000,
+                        "shippingMinor": 0,
+                        "totalMinor": 44900,
+                        "paidMinor": 44900,
+                        "refundedMinor": 0,
+                        "couponCode": "WELCOME50",
+                        "buyer": {
+                          "name": "Jane Doe",
+                          "email": "jane@example.com",
+                          "phone": "+919800000000"
+                        },
+                        "shippingAddress": null,
+                        "items": [
+                          {
+                            "listingId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+                            "type": "DIGITAL",
+                            "title": "Reels Playbook (PDF)",
+                            "variant": null,
+                            "quantity": 1,
+                            "lineTotalMinor": 49900
+                          }
+                        ],
+                        "courierName": null,
+                        "trackingUrl": null,
+                        "orderUrl": "https://janes-studio.autodm.shop/orders/9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "createdAt": "2026-11-28T09:40:00.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "shop.order.shipped": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onShopOrderShipped",
+        "summary": "A Shop order was marked shipped.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "shop.order.shipped"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopOrderShippedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_shop_order_shipped",
+                    "type": "shop.order.shipped",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "store": {
+                        "id": "3f1e2d4c-5b6a-4789-8c0d-1e2f3a4b5c6d",
+                        "name": "Jane's Studio",
+                        "slug": "janes-studio"
+                      },
+                      "order": {
+                        "id": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "number": 1042,
+                        "status": "SHIPPED",
+                        "paymentStatus": "PAID",
+                        "paymentMethod": "ONLINE",
+                        "currency": "INR",
+                        "subtotalMinor": 49900,
+                        "discountMinor": 5000,
+                        "shippingMinor": 0,
+                        "totalMinor": 44900,
+                        "paidMinor": 44900,
+                        "refundedMinor": 0,
+                        "couponCode": "WELCOME50",
+                        "buyer": {
+                          "name": "Jane Doe",
+                          "email": "jane@example.com",
+                          "phone": "+919800000000"
+                        },
+                        "shippingAddress": {
+                          "addressLine1": "12 MG Road",
+                          "city": "Bengaluru",
+                          "postalCode": "560001",
+                          "country": "IN"
+                        },
+                        "items": [
+                          {
+                            "listingId": "2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f",
+                            "type": "PHYSICAL",
+                            "title": "Studio Tee",
+                            "variant": "M / Black",
+                            "quantity": 1,
+                            "lineTotalMinor": 49900
+                          }
+                        ],
+                        "courierName": "Delhivery",
+                        "trackingUrl": "https://www.delhivery.com/track/package/1234567890",
+                        "orderUrl": "https://janes-studio.autodm.shop/orders/9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "createdAt": "2026-11-28T09:40:00.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "shop.order.refunded": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onShopOrderRefunded",
+        "summary": "A Shop order was refunded in full or in part.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "shop.order.refunded"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopOrderRefundedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_shop_order_refunded",
+                    "type": "shop.order.refunded",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "store": {
+                        "id": "3f1e2d4c-5b6a-4789-8c0d-1e2f3a4b5c6d",
+                        "name": "Jane's Studio",
+                        "slug": "janes-studio"
+                      },
+                      "order": {
+                        "id": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "number": 1042,
+                        "status": "CONFIRMED",
+                        "paymentStatus": "REFUNDED",
+                        "paymentMethod": "ONLINE",
+                        "currency": "INR",
+                        "subtotalMinor": 49900,
+                        "discountMinor": 5000,
+                        "shippingMinor": 0,
+                        "totalMinor": 44900,
+                        "paidMinor": 44900,
+                        "refundedMinor": 44900,
+                        "couponCode": "WELCOME50",
+                        "buyer": {
+                          "name": "Jane Doe",
+                          "email": "jane@example.com",
+                          "phone": "+919800000000"
+                        },
+                        "shippingAddress": null,
+                        "items": [
+                          {
+                            "listingId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+                            "type": "DIGITAL",
+                            "title": "Reels Playbook (PDF)",
+                            "variant": null,
+                            "quantity": 1,
+                            "lineTotalMinor": 49900
+                          }
+                        ],
+                        "courierName": null,
+                        "trackingUrl": null,
+                        "orderUrl": "https://janes-studio.autodm.shop/orders/9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "createdAt": "2026-11-28T09:40:00.000Z"
+                      },
+                      "amountMinor": 44900
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "shop.membership.started": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onShopMembershipStarted",
+        "summary": "A membership started. order is its first purchase.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "shop.membership.started"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopMembershipStartedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_shop_membership_started",
+                    "type": "shop.membership.started",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "store": {
+                        "id": "3f1e2d4c-5b6a-4789-8c0d-1e2f3a4b5c6d",
+                        "name": "Jane's Studio",
+                        "slug": "janes-studio"
+                      },
+                      "order": {
+                        "id": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "number": 1042,
+                        "status": "CONFIRMED",
+                        "paymentStatus": "PAID",
+                        "paymentMethod": "ONLINE",
+                        "currency": "INR",
+                        "subtotalMinor": 49900,
+                        "discountMinor": 5000,
+                        "shippingMinor": 0,
+                        "totalMinor": 44900,
+                        "paidMinor": 44900,
+                        "refundedMinor": 0,
+                        "couponCode": "WELCOME50",
+                        "buyer": {
+                          "name": "Jane Doe",
+                          "email": "jane@example.com",
+                          "phone": "+919800000000"
+                        },
+                        "shippingAddress": null,
+                        "items": [
+                          {
+                            "listingId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+                            "type": "DIGITAL",
+                            "title": "Reels Playbook (PDF)",
+                            "variant": null,
+                            "quantity": 1,
+                            "lineTotalMinor": 49900
+                          }
+                        ],
+                        "courierName": null,
+                        "trackingUrl": null,
+                        "orderUrl": "https://janes-studio.autodm.shop/orders/9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "createdAt": "2026-11-28T09:40:00.000Z"
+                      },
+                      "membership": {
+                        "id": "4d5e6f70-8192-4a3b-bc4d-5e6f708192a3",
+                        "listingId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+                        "title": "Inner Circle",
+                        "interval": "MONTH",
+                        "amountMinor": 49900,
+                        "currency": "INR",
+                        "status": "ACTIVE",
+                        "currentPeriodEnd": "2026-12-28T09:40:00.000Z",
+                        "endedReason": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "shop.membership.ended": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onShopMembershipEnded",
+        "summary": "A membership ended.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "shop.membership.ended"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShopMembershipEndedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_shop_membership_ended",
+                    "type": "shop.membership.ended",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "store": {
+                        "id": "3f1e2d4c-5b6a-4789-8c0d-1e2f3a4b5c6d",
+                        "name": "Jane's Studio",
+                        "slug": "janes-studio"
+                      },
+                      "order": {
+                        "id": "9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "number": 1042,
+                        "status": "CONFIRMED",
+                        "paymentStatus": "PAID",
+                        "paymentMethod": "ONLINE",
+                        "currency": "INR",
+                        "subtotalMinor": 49900,
+                        "discountMinor": 5000,
+                        "shippingMinor": 0,
+                        "totalMinor": 44900,
+                        "paidMinor": 44900,
+                        "refundedMinor": 0,
+                        "couponCode": "WELCOME50",
+                        "buyer": {
+                          "name": "Jane Doe",
+                          "email": "jane@example.com",
+                          "phone": "+919800000000"
+                        },
+                        "shippingAddress": null,
+                        "items": [
+                          {
+                            "listingId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+                            "type": "DIGITAL",
+                            "title": "Reels Playbook (PDF)",
+                            "variant": null,
+                            "quantity": 1,
+                            "lineTotalMinor": 49900
+                          }
+                        ],
+                        "courierName": null,
+                        "trackingUrl": null,
+                        "orderUrl": "https://janes-studio.autodm.shop/orders/9a8b7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+                        "createdAt": "2026-11-28T09:40:00.000Z"
+                      },
+                      "membership": {
+                        "id": "4d5e6f70-8192-4a3b-bc4d-5e6f708192a3",
+                        "listingId": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+                        "title": "Inner Circle",
+                        "interval": "MONTH",
+                        "amountMinor": 49900,
+                        "currency": "INR",
+                        "status": "ENDED",
+                        "currentPeriodEnd": "2026-12-28T09:40:00.000Z",
+                        "endedReason": "cancelled"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "whatsapp.message.status": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onWhatsAppMessageStatus",
+        "summary": "A WhatsApp message was sent, delivered, read, or failed.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "whatsapp.message.status"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsAppMessageStatusEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_whatsapp_message_status",
+                    "type": "whatsapp.message.status",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "accountId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d",
+                      "messageId": "wamid.HBgMOTE5ODc2NTQzMjEwFQIAERgSQjdGQjA2RDc5QjcyNkY0RkYzAA==",
+                      "recipientId": "919876543210",
+                      "status": "delivered",
+                      "error": null,
+                      "apiMessageId": "8f7e6d5c-4b3a-4c2d-9e1f-0a9b8c7d6e5f",
+                      "timestamp": "2026-12-12T11:05:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "whatsapp.order.received": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onWhatsAppOrderReceived",
+        "summary": "A customer sent an order from the WhatsApp catalog.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "whatsapp.order.received"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsAppOrderReceivedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_whatsapp_order_received",
+                    "type": "whatsapp.order.received",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "accountId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d",
+                      "contact": {
+                        "id": "2e7d4c1a-9b3f-4d8e-a6c5-1f0e9d8c7b6a",
+                        "platform": "whatsapp",
+                        "accountId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d",
+                        "recipientId": "IN.1234567890123456",
+                        "username": null,
+                        "tags": [
+                          "Ordered on WhatsApp"
+                        ],
+                        "fields": {
+                          "city": "Pune"
+                        },
+                        "lastAutomationId": null,
+                        "createdAt": "2026-12-10T08:15:00.000Z",
+                        "updatedAt": "2026-12-12T11:02:30.000Z",
+                        "name": "Ravi Kumar",
+                        "phone": "919876543210",
+                        "marketingConsent": true,
+                        "marketingOptedOut": false
+                      },
+                      "order": {
+                        "id": "0d1c2b3a-4f5e-4d6c-8b7a-9e8f7d6c5b4a",
+                        "catalogId": "7700112233",
+                        "items": [
+                          {
+                            "retailerId": "kurta-blue",
+                            "name": "Blue kurta",
+                            "quantity": 2,
+                            "itemPrice": 999,
+                            "currency": "INR"
+                          },
+                          {
+                            "retailerId": "saree-red",
+                            "name": "Red saree",
+                            "quantity": 1,
+                            "itemPrice": 2499,
+                            "currency": "INR"
+                          }
+                        ],
+                        "total": 4497,
+                        "currency": "INR",
+                        "note": "Size M please",
+                        "status": "NEW",
+                        "createdAt": "2026-12-12T11:02:30.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    },
+    "whatsapp.consent.changed": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "operationId": "onWhatsAppConsentChanged",
+        "summary": "A contact's WhatsApp marketing consent changed.",
+        "parameters": [
+          {
+            "name": "AutoDM-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's whsec_ secret. Compare in constant time and reject timestamps older than 5 minutes.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "AutoDM-Event",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "whatsapp.consent.changed"
+            }
+          },
+          {
+            "name": "AutoDM-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "The event id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsAppConsentChangedEvent"
+              },
+              "examples": {
+                "sample": {
+                  "value": {
+                    "id": "evt_sample_whatsapp_consent_changed",
+                    "type": "whatsapp.consent.changed",
+                    "createdAt": "2026-12-12T11:05:00.000Z",
+                    "data": {
+                      "accountId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d",
+                      "contact": {
+                        "id": "2e7d4c1a-9b3f-4d8e-a6c5-1f0e9d8c7b6a",
+                        "platform": "whatsapp",
+                        "accountId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d",
+                        "recipientId": "IN.1234567890123456",
+                        "username": null,
+                        "tags": [
+                          "Ordered on WhatsApp"
+                        ],
+                        "fields": {
+                          "city": "Pune"
+                        },
+                        "lastAutomationId": null,
+                        "createdAt": "2026-12-10T08:15:00.000Z",
+                        "updatedAt": "2026-12-12T11:02:30.000Z",
+                        "name": "Ravi Kumar",
+                        "phone": "919876543210",
+                        "marketingConsent": true,
+                        "marketingOptedOut": false
+                      },
+                      "action": "GRANTED",
+                      "source": "CHAT_OPT_IN",
+                      "marketingConsent": true,
+                      "at": "2026-12-12T11:01:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Return any 2xx within 10 seconds. Anything else is retried 7 more times, starting 1 minute later and doubling."
+          }
+        }
+      }
+    }
+  }
+}

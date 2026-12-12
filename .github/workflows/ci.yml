@@ -1,0 +1,347 @@
+name: ci
+
+# One workflow, one required check (`ci-ok`). Each SDK job skips itself when its files did not change,
+# and ci-ok still reports, so path filters never leave a required check pending.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      spec: ${{ steps.filter.outputs.spec }}
+      typescript: ${{ steps.filter.outputs.typescript }}
+      python: ${{ steps.filter.outputs.python }}
+      go: ${{ steps.filter.outputs.go }}
+      php: ${{ steps.filter.outputs.php }}
+      rust: ${{ steps.filter.outputs.rust }}
+      java: ${{ steps.filter.outputs.java }}
+      tooling: ${{ steps.filter.outputs.tooling }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            shared: &shared
+              - 'spec/**'
+              - 'fixtures/**'
+              - 'scripts/spec-3.0.mjs'
+              - '.github/workflows/ci.yml'
+            spec:
+              - 'spec/**'
+              - 'fixtures/**'
+              - 'redocly.yaml'
+            typescript:
+              - *shared
+              - 'sdks/typescript/**'
+              - 'pnpm-lock.yaml'
+            python:
+              - *shared
+              - 'sdks/python/**'
+            go:
+              - *shared
+              - 'sdks/go/**'
+            php:
+              - *shared
+              - 'sdks/php/**'
+            rust:
+              - *shared
+              - 'sdks/rust/**'
+            java:
+              - *shared
+              - 'sdks/java/**'
+            tooling:
+              - 'scripts/**'
+              - 'package.json'
+              - '.github/**'
+
+  spec:
+    needs: changes
+    if: needs.changes.outputs.spec == 'true' || needs.changes.outputs.tooling == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint the OpenAPI document
+        run: pnpm spec:lint
+      - name: Fixtures match the spec
+        run: pnpm fixtures:check
+      - name: Repository scripts
+        run: pnpm test:scripts
+
+  typescript:
+    needs: changes
+    if: needs.changes.outputs.typescript == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    defaults:
+      run:
+        working-directory: sdks/typescript
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: cp ../../LICENSE .
+      - name: Generate, lint, typecheck, test with coverage, build, API report, package checks, packed install
+        run: pnpm verify
+
+  python:
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    defaults:
+      run:
+        working-directory: sdks/python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --python ${{ matrix.python }} --frozen
+      - name: Generated models match the spec
+        run: ./scripts/generate.sh && git diff --exit-code -- src/autodm_sdk/_generated
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - name: Tests with a 90% coverage floor
+        run: uv run pytest --cov
+      - name: Build the wheel and use it from a clean virtualenv
+        run: ./scripts/smoke_dist.sh
+
+  go:
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.24', 'stable']
+    defaults:
+      run:
+        working-directory: sdks/go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache-dependency-path: sdks/go/go.sum
+      - name: Generated types match the spec
+        env:
+          GOTOOLCHAIN: auto
+        run: go generate ./... && git diff --exit-code -- types.gen.go
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - name: Tests (race detector) with a 90% floor on hand-written code
+        run: ./scripts/coverage.sh
+
+  php:
+    needs: changes
+    if: needs.changes.outputs.php == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4']
+    defaults:
+      run:
+        working-directory: sdks/php
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: pcov
+          tools: composer:v2
+      - run: composer update --no-interaction --no-progress
+      - name: Generated models match the spec
+        run: ./scripts/generate.sh && git diff --exit-code -- src/Generated
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Tests with a 90% coverage floor
+        run: vendor/bin/phpunit --testsuite unit --coverage-clover clover.xml && php scripts/coverage-check.php clover.xml 90
+      - name: Install the package into a fresh Composer project
+        run: ./scripts/smoke.sh
+
+  rust:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: ['1.85', 'stable']
+    defaults:
+      run:
+        working-directory: sdks/rust
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: ${{ matrix.toolchain }}
+          components: clippy, rustfmt
+      - name: Generated models match the spec
+        run: ./scripts/generate.sh && git diff --exit-code -- src/models
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - name: Coverage floor on hand-written code
+        if: matrix.toolchain == 'stable'
+        run: |
+          cargo install cargo-llvm-cov --locked --version 0.6.16
+          cargo llvm-cov --locked --ignore-filename-regex 'src/models/' --fail-under-lines 90
+      - name: The crate packages
+        run: cargo package --locked
+
+  java:
+    needs: changes
+    if: needs.changes.outputs.java == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['11', '17', '21']
+    defaults:
+      run:
+        working-directory: sdks/java
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '8.14'
+      - name: Generated models match the spec
+        run: ./scripts/generate.sh && git diff --exit-code -- src/main/java/live/autodm/sdk/model
+      - name: Compile with --release 11, test on this JDK, 90% coverage floor, jars
+        run: gradle build --no-daemon
+
+  semver-guard:
+    needs: changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Base versions of the spec and API report
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p .ci
+          git show "$BASE_SHA:spec/openapi.json" > .ci/base-openapi.json
+          git diff "$BASE_SHA" HEAD -- sdks/typescript/etc/ > .ci/api-report.diff || true
+      - name: Breaking changes in the spec
+        uses: oasdiff/oasdiff-action/breaking@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
+        with:
+          base: .ci/base-openapi.json
+          revision: spec/openapi.json
+          output-to-file: .ci/breaking.txt
+          review: 'false'
+          github-token: ''
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: needs.changes.outputs.python == 'true'
+      - name: Python public API (griffe)
+        if: needs.changes.outputs.python == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git cat-file -e "$BASE_SHA:sdks/python/src/autodm_sdk/__init__.py" 2>/dev/null; then
+            cd sdks/python
+            uvx griffe@1.5.5 check autodm_sdk --search src --against "$BASE_SHA" > ../../.ci/python-surface.txt 2>&1 || true
+          fi
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        if: needs.changes.outputs.rust == 'true'
+        with:
+          toolchain: stable
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        if: needs.changes.outputs.rust == 'true'
+        with:
+          tool: cargo-semver-checks
+      - name: Rust public API (cargo-semver-checks)
+        if: needs.changes.outputs.rust == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git cat-file -e "$BASE_SHA:sdks/rust/Cargo.toml" 2>/dev/null; then
+            cd sdks/rust
+            cargo semver-checks --baseline-rev "$BASE_SHA" > ../../.ci/rust-surface.raw 2>&1 && : > ../../.ci/rust-surface.txt || cp ../../.ci/rust-surface.raw ../../.ci/rust-surface.txt
+          fi
+      - name: Title and version bump match the change
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BREAKING_FILE: .ci/breaking.txt
+          API_REPORT_DIFF_FILE: .ci/api-report.diff
+          SURFACE_BREAKING_FILES: .ci/python-surface.txt,.ci/rust-surface.txt
+        run: node scripts/semver-guard.mjs
+
+  ci-ok:
+    needs: [changes, spec, typescript, python, go, php, rust, java, semver-guard]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) exit 1 ;; esac
+          done

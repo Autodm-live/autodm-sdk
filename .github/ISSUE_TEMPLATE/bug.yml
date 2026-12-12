@@ -1,0 +1,24 @@
+name: Bug report
+description: Something in an SDK does not work
+body:
+  - type: dropdown
+    id: sdk
+    attributes:
+      label: SDK
+      options: [TypeScript, Python, Go, Rust, Java, PHP]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SDK version and runtime version
+      placeholder: autodm-sdk 0.1.0, Node 22.11
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Never paste API keys or webhook secrets.
+    validations:
+      required: true

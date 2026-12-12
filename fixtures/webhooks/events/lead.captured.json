@@ -1,0 +1,27 @@
+{
+  "id": "evt_sample_lead_captured",
+  "type": "lead.captured",
+  "createdAt": "2026-12-12T11:05:00.000Z",
+  "data": {
+    "contact": {
+      "id": "7c0e7a52-4a4f-4f5e-9a51-2f6f7d1c9b10",
+      "platform": "instagram",
+      "accountId": "0f9c8d4e-3b2a-4c1d-9e8f-7a6b5c4d3e2f",
+      "recipientId": "17841400000000000",
+      "username": "jane.doe",
+      "tags": [
+        "lead",
+        "ebook"
+      ],
+      "fields": {
+        "email": "jane@example.com",
+        "name": "Jane"
+      },
+      "lastAutomationId": "5b1d2c3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+      "createdAt": "2026-11-28T09:30:00.000Z",
+      "updatedAt": "2026-11-28T09:31:12.000Z"
+    },
+    "email": "jane@example.com",
+    "phone": null
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "autodm-sdk-monorepo",
+  "private": true,
+  "description": "Tooling for the AutoDM SDK monorepo: spec sync, spec lint, shared fixtures.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@10.15.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "spec:sync": "node scripts/sync-spec.mjs",
+    "spec:lint": "redocly lint spec/openapi.json",
+    "fixtures": "node scripts/extract-fixtures.mjs && node scripts/make-signature-vectors.mjs",
+    "fixtures:check": "pnpm fixtures && git diff --exit-code -- fixtures",
+    "test:scripts": "node --test \"scripts/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.84.0"
+  }
+}

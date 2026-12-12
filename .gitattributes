@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+spec/openapi.json linguist-generated=true
+fixtures/webhooks/events/*.json linguist-generated=true
+sdks/typescript/src/generated/** linguist-generated=true
+sdks/python/src/autodm_sdk/_generated/** linguist-generated=true
+sdks/go/internal/generated/** linguist-generated=true
+sdks/rust/src/generated/** linguist-generated=true
+sdks/java/src/main/java/live/autodm/sdk/generated/** linguist-generated=true
+sdks/php/src/Generated/** linguist-generated=true

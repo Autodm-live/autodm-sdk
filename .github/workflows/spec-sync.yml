@@ -1,0 +1,169 @@
+name: spec-sync
+
+# Pulls the live spec, regenerates everything, and opens a PR titled so release-please picks the right version:
+#   breaking (oasdiff)        -> "feat(spec)!: ..."  label breaking, needs a human review, never auto-merged
+#   API changes, not breaking -> "feat(spec): ..."   auto-merged once ci-ok passes
+#   descriptions only         -> "docs(spec): ..."   auto-merged, no release
+# If a new endpoint has no SDK method yet, the coverage test fails, ci-ok stays red, and nothing merges.
+
+on:
+  repository_dispatch:
+    types: [api-spec-updated]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spec-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      # PRs opened with GITHUB_TOKEN do not trigger CI, so the bot uses a GitHub App token.
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.SDK_BOT_APP_ID }}
+          private-key: ${{ secrets.SDK_BOT_PRIVATE_KEY }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app.outputs.token }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Pull the live spec
+        id: pull
+        run: |
+          mkdir -p .ci
+          cp spec/openapi.json .ci/base-openapi.json
+          node scripts/sync-spec.mjs
+          if git diff --quiet -- spec/openapi.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.pull.outputs.changed == 'true'
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: steps.pull.outputs.changed == 'true'
+        with:
+          go-version: '1.24'
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        if: steps.pull.outputs.changed == 'true'
+        with:
+          toolchain: stable
+          components: rustfmt
+
+      - name: Regenerate fixtures, every SDK's models and the TypeScript API report
+        if: steps.pull.outputs.changed == 'true'
+        env:
+          GOTOOLCHAIN: auto
+        run: |
+          pnpm fixtures
+          (cd sdks/typescript && cp ../../LICENSE . && pnpm generate && pnpm api:update)
+          (cd sdks/python && ./scripts/generate.sh)
+          (cd sdks/go && go generate ./...)
+          (cd sdks/php && ./scripts/generate.sh)
+          (cd sdks/rust && ./scripts/generate.sh)
+          (cd sdks/java && ./scripts/generate.sh)
+
+      - name: Breaking changes
+        if: steps.pull.outputs.changed == 'true'
+        uses: oasdiff/oasdiff-action/breaking@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
+        with:
+          base: .ci/base-openapi.json
+          revision: spec/openapi.json
+          output-to-file: .ci/breaking.txt
+          review: 'false'
+          github-token: ''
+
+      - name: Changelog
+        if: steps.pull.outputs.changed == 'true'
+        uses: oasdiff/oasdiff-action/changelog@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
+        with:
+          base: .ci/base-openapi.json
+          revision: spec/openapi.json
+          format: markdown
+          output-to-file: .ci/changelog.md
+          review: 'false'
+          github-token: ''
+
+      - name: Choose the title
+        id: kind
+        if: steps.pull.outputs.changed == 'true'
+        run: |
+          if [ -s .ci/breaking.txt ]; then
+            echo "title=feat(spec)!: sync the API spec (breaking)" >> "$GITHUB_OUTPUT"
+            echo "labels=spec,breaking" >> "$GITHUB_OUTPUT"
+            echo "automerge=false" >> "$GITHUB_OUTPUT"
+          elif [ -s .ci/changelog.md ] && grep -q '[^[:space:]]' .ci/changelog.md; then
+            echo "title=feat(spec): sync the API spec" >> "$GITHUB_OUTPUT"
+            echo "labels=spec" >> "$GITHUB_OUTPUT"
+            echo "automerge=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "title=docs(spec): sync API spec descriptions" >> "$GITHUB_OUTPUT"
+            echo "labels=spec" >> "$GITHUB_OUTPUT"
+            echo "automerge=true" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo 'body<<BODY_EOF'
+            echo 'Synced from https://api.autodm.live/public/v1/openapi.json. Fixtures, generated types and the API report were regenerated.'
+            echo
+            if [ -s .ci/breaking.txt ]; then
+              echo '## Breaking changes'
+              echo
+              echo 'A human must review this PR: describe what SDK users have to change in the squash message.'
+              echo
+              echo '```'
+              head -c 30000 .ci/breaking.txt
+              echo '```'
+              echo
+            fi
+            echo '## API changelog'
+            echo
+            head -c 30000 .ci/changelog.md || true
+            echo
+            echo 'If CI fails on the coverage test, the spec gained or lost an operation: add or remove the SDK method (see AGENTS.md).'
+            echo 'BODY_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open the PR
+        id: pr
+        if: steps.pull.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ steps.app.outputs.token }}
+          branch: bot/spec-sync
+          add-paths: |
+            spec/openapi.json
+            fixtures/**
+            sdks/typescript/src/generated/**
+            sdks/typescript/etc/**
+            sdks/python/src/autodm_sdk/_generated/**
+            sdks/go/types.gen.go
+            sdks/php/src/Generated/**
+            sdks/rust/src/models/**
+            sdks/java/src/main/java/live/autodm/sdk/model/**
+          commit-message: ${{ steps.kind.outputs.title }}
+          title: ${{ steps.kind.outputs.title }}
+          body: ${{ steps.kind.outputs.body }}
+          labels: ${{ steps.kind.outputs.labels }}
+          delete-branch: true
+
+      - name: Auto-merge when CI passes
+        if: steps.pr.outputs.pull-request-number && steps.kind.outputs.automerge == 'true' && vars.AUTO_MERGE_SPEC_SYNC != 'false'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR: ${{ steps.pr.outputs.pull-request-number }}
+          TITLE: ${{ steps.kind.outputs.title }}
+        run: gh pr merge "$PR" --auto --squash --subject "$TITLE"

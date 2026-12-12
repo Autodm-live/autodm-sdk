@@ -1,0 +1,8 @@
+extends:
+  - recommended
+rules:
+  info-license: off
+  operation-4xx-response: warn
+  security-defined: error
+  # WebhookEvent is the discriminated union the SDKs import; nothing in paths references it.
+  no-unused-components: off

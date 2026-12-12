@@ -1,0 +1,32 @@
+{
+  "id": "evt_sample_whatsapp_consent_changed",
+  "type": "whatsapp.consent.changed",
+  "createdAt": "2026-12-12T11:05:00.000Z",
+  "data": {
+    "accountId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d",
+    "contact": {
+      "id": "2e7d4c1a-9b3f-4d8e-a6c5-1f0e9d8c7b6a",
+      "platform": "whatsapp",
+      "accountId": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d",
+      "recipientId": "IN.1234567890123456",
+      "username": null,
+      "tags": [
+        "Ordered on WhatsApp"
+      ],
+      "fields": {
+        "city": "Pune"
+      },
+      "lastAutomationId": null,
+      "createdAt": "2026-12-10T08:15:00.000Z",
+      "updatedAt": "2026-12-12T11:02:30.000Z",
+      "name": "Ravi Kumar",
+      "phone": "919876543210",
+      "marketingConsent": true,
+      "marketingOptedOut": false
+    },
+    "action": "GRANTED",
+    "source": "CHAT_OPT_IN",
+    "marketingConsent": true,
+    "at": "2026-12-12T11:01:00.000Z"
+  }
+}

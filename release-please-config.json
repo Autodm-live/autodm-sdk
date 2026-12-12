@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "separate-pull-requests": true,
+  "include-component-in-tag": true,
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": true,
+  "packages": {
+    "sdks/typescript": {
+      "release-type": "node",
+      "component": "typescript",
+      "package-name": "autodm-sdk",
+      "extra-files": [
+        "src/version.ts"
+      ]
+    },
+    "sdks/python": {
+      "release-type": "python",
+      "component": "python",
+      "package-name": "autodm-sdk",
+      "extra-files": [
+        "src/autodm_sdk/_version.py"
+      ]
+    },
+    "sdks/go": {
+      "release-type": "go",
+      "component": "sdks/go",
+      "tag-separator": "/",
+      "include-component-in-tag": true,
+      "extra-files": [
+        "version.go"
+      ]
+    },
+    "sdks/php": {
+      "release-type": "simple",
+      "component": "php",
+      "extra-files": [
+        "src/Version.php"
+      ]
+    },
+    "sdks/rust": {
+      "release-type": "rust",
+      "component": "rust"
+    },
+    "sdks/java": {
+      "release-type": "simple",
+      "component": "java",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "gradle.properties"
+        },
+        "src/main/java/live/autodm/sdk/Version.java"
+      ]
+    }
+  }
+}

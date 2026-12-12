@@ -1,0 +1,297 @@
+name: release
+
+# main -> release-please opens/updates one release PR per changed SDK -> auto-merged once ci-ok passes
+# -> release-please tags it -> that SDK is verified again, checked against the live API, published, and
+# installed back from its registry. Any failure opens an issue and nothing else for that SDK ships.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      typescript: ${{ steps.rp.outputs['sdks/typescript--release_created'] }}
+      typescript_version: ${{ steps.rp.outputs['sdks/typescript--version'] }}
+      python: ${{ steps.rp.outputs['sdks/python--release_created'] }}
+      python_version: ${{ steps.rp.outputs['sdks/python--version'] }}
+      go: ${{ steps.rp.outputs['sdks/go--release_created'] }}
+      go_tag: ${{ steps.rp.outputs['sdks/go--tag_name'] }}
+      php: ${{ steps.rp.outputs['sdks/php--release_created'] }}
+      php_version: ${{ steps.rp.outputs['sdks/php--version'] }}
+      rust: ${{ steps.rp.outputs['sdks/rust--release_created'] }}
+      rust_version: ${{ steps.rp.outputs['sdks/rust--version'] }}
+      java: ${{ steps.rp.outputs['sdks/java--release_created'] }}
+      java_version: ${{ steps.rp.outputs['sdks/java--version'] }}
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.SDK_BOT_APP_ID }}
+          private-key: ${{ secrets.SDK_BOT_PRIVATE_KEY }}
+      - id: rp
+        uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        with:
+          token: ${{ steps.app.outputs.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      - name: Auto-merge release PRs when CI passes
+        if: steps.rp.outputs.prs_created == 'true' && vars.AUTO_RELEASE != 'false'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PRS: ${{ steps.rp.outputs.prs }}
+        run: |
+          for number in $(echo "$PRS" | jq -r '.[].number'); do
+            gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --auto --squash
+          done
+
+  publish-typescript:
+    needs: release-please
+    if: needs.release-please.outputs.typescript == 'true'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: sdks/typescript
+    env:
+      VERSION: ${{ needs.release-please.outputs.typescript_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: Version in package.json and src/version.ts match the tag
+        run: |
+          test "$(node -p "require('./package.json').version")" = "$VERSION"
+          grep -q "'$VERSION'" src/version.ts
+      - run: cp ../../LICENSE .
+      - run: pnpm verify
+      - name: Contract test against the live API
+        env:
+          AUTODM_LIVE_API_KEY: ${{ secrets.AUTODM_LIVE_API_KEY }}
+        run: pnpm test:live
+      - name: Publish with provenance (npm trusted publishing)
+        run: pnpm publish --no-git-checks --provenance --access public
+      - name: Install the published version from npm
+        run: |
+          dir=$(mktemp -d) && cd "$dir" && npm init -y >/dev/null
+          for i in $(seq 1 10); do npm install --no-audit --no-fund "autodm-sdk@$VERSION" && break; sleep 15; done
+          node -e "const s=require('autodm-sdk'); if (s.VERSION !== process.env.VERSION) throw new Error('got ' + s.VERSION)"
+
+  publish-python:
+    needs: release-please
+    if: needs.release-please.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.release-please.outputs.python_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Verify
+        working-directory: sdks/python
+        env:
+          AUTODM_LIVE_API_KEY: ${{ secrets.AUTODM_LIVE_API_KEY }}
+        run: |
+          grep -q "version = \"$VERSION\"" pyproject.toml
+          grep -q "\"$VERSION\"" src/autodm_sdk/_version.py
+          uv sync --frozen
+          uv run mypy && uv run pytest --cov
+          uv run pytest tests/live -p no:cacheprovider
+          ./scripts/smoke_dist.sh
+      - name: Build
+        working-directory: sdks/python
+        run: rm -rf dist && uv build
+      - name: Publish (PyPI trusted publishing)
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: sdks/python/dist
+      - name: Install the published version from PyPI
+        run: |
+          for i in $(seq 1 10); do uv venv -q /tmp/v && uv pip install -q --python /tmp/v/bin/python "autodm-sdk==$VERSION" && break; sleep 20; done
+          /tmp/v/bin/python -c "import autodm_sdk, os; assert autodm_sdk.__version__ == os.environ['VERSION']"
+
+  publish-go:
+    needs: release-please
+    if: needs.release-please.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.release-please.outputs.go_tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.24'
+      - name: Verify
+        working-directory: sdks/go
+        env:
+          AUTODM_LIVE_API_KEY: ${{ secrets.AUTODM_LIVE_API_KEY }}
+        run: |
+          case "$TAG" in sdks/go/v*) ;; *) echo "unexpected tag $TAG"; exit 1 ;; esac
+          grep -q "\"${TAG#sdks/go/v}\"" version.go
+          ./scripts/coverage.sh
+          go test -run TestLiveContract ./...
+      - name: The Go proxy serves the tag
+        run: |
+          version="${TAG#sdks/go/}"
+          for i in $(seq 1 10); do
+            curl -fsS "https://proxy.golang.org/github.com/!autodm-live/autodm-sdk/sdks/go/@v/$version.info" && exit 0
+            sleep 20
+          done
+          exit 1
+
+  publish-php:
+    needs: release-please
+    if: needs.release-please.outputs.php == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.release-please.outputs.php_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+      - name: Verify
+        working-directory: sdks/php
+        env:
+          AUTODM_LIVE_API_KEY: ${{ secrets.AUTODM_LIVE_API_KEY }}
+        run: |
+          grep -q "'$VERSION'" src/Version.php
+          composer update --no-interaction --no-progress
+          vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+          vendor/bin/phpunit --testsuite unit
+          vendor/bin/phpunit --testsuite live
+          ./scripts/smoke.sh
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.SDK_BOT_APP_ID }}
+          private-key: ${{ secrets.SDK_BOT_PRIVATE_KEY }}
+          owner: Autodm-live
+          repositories: autodm-sdk-php
+      - name: Push sdks/php to the Packagist mirror and tag it
+        env:
+          TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          git config user.name "autodm-sdk-bot"
+          git config user.email "noreply@autodm.live"
+          git subtree split --prefix sdks/php -b php-mirror
+          remote="https://x-access-token:${TOKEN}@github.com/Autodm-live/autodm-sdk-php.git"
+          git push "$remote" php-mirror:main --force
+          git tag "v$VERSION" php-mirror
+          git push "$remote" "v$VERSION"
+
+  publish-rust:
+    needs: release-please
+    if: needs.release-please.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: sdks/rust
+    env:
+      VERSION: ${{ needs.release-please.outputs.rust_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+          components: clippy
+      - name: Verify
+        env:
+          AUTODM_LIVE_API_KEY: ${{ secrets.AUTODM_LIVE_API_KEY }}
+        run: |
+          grep -q "^version = \"$VERSION\"" Cargo.toml
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+          cargo publish --dry-run --locked
+      - id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: Publish (crates.io trusted publishing)
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked
+
+  publish-java:
+    needs: release-please
+    if: needs.release-please.outputs.java == 'true'
+    runs-on: ubuntu-latest
+    environment: maven-central
+    defaults:
+      run:
+        working-directory: sdks/java
+    env:
+      VERSION: ${{ needs.release-please.outputs.java_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: '8.14'
+      - name: Verify
+        env:
+          AUTODM_LIVE_API_KEY: ${{ secrets.AUTODM_LIVE_API_KEY }}
+        run: |
+          grep -q "^version=$VERSION$" gradle.properties
+          gradle build liveTest --no-daemon
+      - name: Publish and release on Maven Central (signed)
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
+        run: gradle publishAndReleaseToMavenCentral --no-daemon --no-configuration-cache
+
+  report-failure:
+    needs: [release-please, publish-typescript, publish-python, publish-go, publish-php, publish-rust, publish-java]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --label release-failed \
+            --title "Release failed on ${GITHUB_SHA::7}" \
+            --body "The release workflow failed: $RUN. Nothing is published for the failed SDK until it is fixed and re-run."
