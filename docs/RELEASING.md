@@ -37,6 +37,7 @@ main ── release.yml ── release-please PR per changed SDK ── auto-mer
 | Retries, errors, webhooks or pagination regress | Unit tests, shared signature vectors, coverage floors (90% lines, 85% branches) |
 | Package broken for ESM, CJS or TypeScript consumers | publint, attw, and `smoke:pack` (installs the tarball, imports both ways, typechecks a consumer) |
 | The API behaves differently from its spec | `live.yml` every 6 hours plus before each publish, with responses validated against the spec |
+| A key, token or private key gets committed | gitleaks scans every PR's commits (job `secrets`, part of `ci-ok`); GitHub push protection blocks known secret formats |
 | The released package is broken | Each release installs its package back from GitHub the way a user would |
 
 ## Switches

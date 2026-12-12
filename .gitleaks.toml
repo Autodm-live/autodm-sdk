@@ -1,0 +1,12 @@
+# gitleaks runs in CI on every PR and push (job: secrets). Extend the defaults; allow only the documented samples.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Sample values in docs, fixtures and the spec, not secrets"
+regexes = [
+  '''order-1042-shipped''',
+  '''8f7e6d5c-4b3a-4c2d-9e1f-0a9b8c7d6e5f''',
+  '''whsec_test_not_a_real_secret''',
+  '''whsec_fixture''',
+]
