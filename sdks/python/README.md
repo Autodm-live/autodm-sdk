@@ -4,7 +4,7 @@ The official Python SDK for the [AutoDM](https://autodm.live) public API and web
 typed (Pydantic v2 models), and retries safely.
 
 ```sh
-pip install https://github.com/Autodm-live/autodm-sdk/releases/download/python-v0.1.0/autodm_sdk-0.1.0-py3-none-any.whl
+pip install https://github.com/Autodm-live/autodm-sdk/releases/download/python-v0.1.1/autodm_sdk-0.1.1-py3-none-any.whl
 ```
 
 The SDK is distributed through GitHub; see [docs/INSTALL.md](../../docs/INSTALL.md).

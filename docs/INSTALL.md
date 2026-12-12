@@ -8,7 +8,7 @@ GitHub Packages. Replace the version with the one on the
 ## TypeScript / JavaScript
 
 ```sh
-npm install https://github.com/Autodm-live/autodm-sdk/releases/download/typescript-v0.1.0/autodm-sdk-0.1.0.tgz
+npm install https://github.com/Autodm-live/autodm-sdk/releases/download/typescript-v0.1.1/autodm-sdk-0.1.1.tgz
 ```
 
 Works the same with pnpm, yarn and bun, and pins the exact version in your lockfile.
@@ -16,24 +16,24 @@ Works the same with pnpm, yarn and bun, and pins the exact version in your lockf
 ## Python
 
 ```sh
-pip install https://github.com/Autodm-live/autodm-sdk/releases/download/python-v0.1.0/autodm_sdk-0.1.0-py3-none-any.whl
+pip install https://github.com/Autodm-live/autodm-sdk/releases/download/python-v0.1.1/autodm_sdk-0.1.1-py3-none-any.whl
 ```
 
-In `pyproject.toml`: `"autodm-sdk @ https://github.com/Autodm-live/autodm-sdk/releases/download/python-v0.1.0/autodm_sdk-0.1.0-py3-none-any.whl"`.
+In `pyproject.toml`: `"autodm-sdk @ https://github.com/Autodm-live/autodm-sdk/releases/download/python-v0.1.1/autodm_sdk-0.1.1-py3-none-any.whl"`.
 
 ## Go
 
 ```sh
-go get github.com/Autodm-live/autodm-sdk/sdks/go@v0.1.0
+go get github.com/Autodm-live/autodm-sdk/sdks/go@v0.1.1
 ```
 
-Go modules come straight from GitHub tags (`sdks/go/v0.1.0`); nothing else is needed.
+Go modules come straight from GitHub tags (`sdks/go/v0.1.1`); nothing else is needed.
 
 ## Rust
 
 ```toml
 [dependencies]
-autodm-sdk = { git = "https://github.com/Autodm-live/autodm-sdk", tag = "rust-v0.1.0" }
+autodm-sdk = { git = "https://github.com/Autodm-live/autodm-sdk", tag = "rust-v0.1.1" }
 ```
 
 Cargo finds the crate inside the repository. The `.crate` file is also attached to each release.
@@ -49,9 +49,9 @@ Add a package repository that points at the release zip, then require it:
       "type": "package",
       "package": {
         "name": "autodm/autodm-sdk",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "dist": {
-          "url": "https://github.com/Autodm-live/autodm-sdk/releases/download/php-v0.1.0/autodm-sdk-php-0.1.0.zip",
+          "url": "https://github.com/Autodm-live/autodm-sdk/releases/download/php-v0.1.1/autodm-sdk-php-0.1.1.zip",
           "type": "zip"
         },
         "require": { "php": ">=8.2", "ext-json": "*", "guzzlehttp/guzzle": "^7.8", "psr/http-client": "^1.0" },
@@ -59,7 +59,7 @@ Add a package repository that points at the release zip, then require it:
       }
     }
   ],
-  "require": { "autodm/autodm-sdk": "0.1.0" }
+  "require": { "autodm/autodm-sdk": "0.1.1" }
 }
 ```
 
@@ -77,11 +77,11 @@ repositories {
         }
     }
 }
-dependencies { implementation("live.autodm:autodm-sdk:0.1.0") }
+dependencies { implementation("live.autodm:autodm-sdk:0.1.1") }
 ```
 
-Without a token, download `autodm-sdk-0.1.0.jar` and its `.pom` from the
-[release](https://github.com/Autodm-live/autodm-sdk/releases/tag/java-v0.1.0) and add Jackson 2.18
+Without a token, download `autodm-sdk-0.1.1.jar` and its `.pom` from the
+[release](https://github.com/Autodm-live/autodm-sdk/releases/tag/java-v0.1.1) and add Jackson 2.18
 (`jackson-databind`, `jackson-datatype-jsr310`) and `org.openapitools:jackson-databind-nullable:0.2.6`.
 
 ## Later: package registries

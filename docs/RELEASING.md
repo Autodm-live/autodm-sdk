@@ -47,6 +47,9 @@ Repository variables, both on unless set to `false`:
 - `AUTO_MERGE_SPEC_SYNC`: auto-merge non-breaking spec-sync PRs.
 - `AUTO_RELEASE`: auto-merge release-please PRs. Turn it off to approve each release by hand.
 
+Both rely on the `main` ruleset. Without it, `gh pr merge --auto` merges at once instead of waiting for `ci-ok`, so
+keep both `false` until the ruleset is on (it needs the repository to be public, or a paid plan).
+
 ## One-time setup
 
 1. Run `REPO=Autodm-live/autodm-sdk ./scripts/setup-github.sh`. It sets merge settings, labels, the `main` ruleset

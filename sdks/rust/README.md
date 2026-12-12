@@ -5,7 +5,7 @@ The official async Rust SDK for the [AutoDM](https://autodm.live) public API and
 
 ```toml
 [dependencies]
-autodm-sdk = { git = "https://github.com/Autodm-live/autodm-sdk", tag = "rust-v0.1.0" }
+autodm-sdk = { git = "https://github.com/Autodm-live/autodm-sdk", tag = "rust-v0.1.1" }
 ```
 
 TLS uses rustls by default. Use `default-features = false, features = ["native-tls"]` for the system TLS library.

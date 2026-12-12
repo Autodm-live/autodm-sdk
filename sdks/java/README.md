@@ -5,7 +5,7 @@ own HTTP client and Jackson, and retries safely.
 
 ```kotlin
 repositories { maven("https://maven.pkg.github.com/Autodm-live/autodm-sdk") { credentials { /* GitHub token, read:packages */ } } }
-dependencies { implementation("live.autodm:autodm-sdk:0.1.0") }
+dependencies { implementation("live.autodm:autodm-sdk:0.1.1") }
 ```
 
 Published to GitHub Packages, with the jars also on each GitHub Release; see

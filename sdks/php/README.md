@@ -6,7 +6,7 @@ The official PHP SDK for the [AutoDM](https://autodm.live) public API and webhoo
 Add the package repository from [docs/INSTALL.md](../../docs/INSTALL.md#php) to your `composer.json`, then:
 
 ```sh
-composer require autodm/autodm-sdk:0.1.0
+composer require autodm/autodm-sdk:0.1.1
 ```
 
 ## Usage

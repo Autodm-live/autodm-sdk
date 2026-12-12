@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: SDK version and runtime version
-      placeholder: autodm-sdk 0.1.0, Node 22.11
+      placeholder: autodm-sdk 0.1.1, Node 22.11
     validations:
       required: true
   - type: textarea

@@ -61,7 +61,8 @@ jobs:
           PRS: ${{ steps.rp.outputs.prs }}
         run: |
           for number in $(echo "$PRS" | jq -r '.[].number'); do
-            gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --auto --squash
+            gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --auto --squash \
+              || echo "::warning::Could not auto-merge #$number; merge it by hand once ci-ok passes"
           done
 
   typescript:
