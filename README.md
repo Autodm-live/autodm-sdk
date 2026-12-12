@@ -2,17 +2,16 @@
 
 Official client libraries for the [AutoDM](https://autodm.live) public API and webhooks.
 
-| Language   | Package                                                    | Install                                             | Min version |
-| ---------- | ---------------------------------------------------------- | --------------------------------------------------- | ----------- |
-| TypeScript | [`autodm-sdk`](sdks/typescript)                            | `npm install autodm-sdk`                            | Node 22     |
-| Python     | [`autodm-sdk`](sdks/python)                                | `pip install autodm-sdk`                            | Python 3.11 |
-| Go         | [`github.com/Autodm-live/autodm-sdk/sdks/go`](sdks/go)     | `go get github.com/Autodm-live/autodm-sdk/sdks/go`  | Go 1.24     |
-| PHP        | [`autodm/autodm-sdk`](sdks/php)                            | `composer require autodm/autodm-sdk`                | PHP 8.2     |
-| Rust       | [`autodm-sdk`](sdks/rust)                                  | `cargo add autodm-sdk`                              | Rust 1.85   |
-| Java       | [`live.autodm:autodm-sdk`](sdks/java)                      | Maven / Gradle                                      | Java 11     |
+| Language   | Package                                                | Min version |
+| ---------- | ------------------------------------------------------ | ----------- |
+| TypeScript | [`autodm-sdk`](sdks/typescript)                        | Node 22     |
+| Python     | [`autodm-sdk`](sdks/python)                            | Python 3.11 |
+| Go         | [`github.com/Autodm-live/autodm-sdk/sdks/go`](sdks/go) | Go 1.24     |
+| PHP        | [`autodm/autodm-sdk`](sdks/php)                        | PHP 8.2     |
+| Rust       | [`autodm-sdk`](sdks/rust)                              | Rust 1.85   |
+| Java       | [`live.autodm:autodm-sdk`](sdks/java)                  | Java 11     |
 
-All six are built and tested; they are published by the release pipeline once its one-time setup is done
-(see [docs/RELEASING.md](docs/RELEASING.md)).
+All six install straight from GitHub; see [docs/INSTALL.md](docs/INSTALL.md).
 
 ## What every SDK does
 

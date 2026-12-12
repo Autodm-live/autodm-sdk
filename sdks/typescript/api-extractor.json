@@ -35,5 +35,6 @@
         "logLevel": "none"
       }
     }
-  }
+  },
+  "newlineKind": "lf"
 }

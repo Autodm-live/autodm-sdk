@@ -4,16 +4,12 @@ The official Java SDK for the [AutoDM](https://autodm.live) public API and webho
 own HTTP client and Jackson, and retries safely.
 
 ```kotlin
-implementation("live.autodm:autodm-sdk:0.1.0")
+repositories { maven("https://maven.pkg.github.com/Autodm-live/autodm-sdk") { credentials { /* GitHub token, read:packages */ } } }
+dependencies { implementation("live.autodm:autodm-sdk:0.1.0") }
 ```
 
-```xml
-<dependency>
-  <groupId>live.autodm</groupId>
-  <artifactId>autodm-sdk</artifactId>
-  <version>0.1.0</version>
-</dependency>
-```
+Published to GitHub Packages, with the jars also on each GitHub Release; see
+[docs/INSTALL.md](../../docs/INSTALL.md#java).
 
 ## Usage
 

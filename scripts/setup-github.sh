@@ -55,20 +55,12 @@ else
   echo "$ruleset" | gh api -X POST "repos/$REPO/rulesets" --input - >/dev/null
 fi
 
-echo "Publishing environments, deployable only from main"
-for environment in npm pypi crates-io maven-central; do
-  gh api -X PUT "repos/$REPO/environments/$environment" --input - >/dev/null <<'JSON'
-{ "deployment_branch_policy": { "protected_branches": true, "custom_branch_policies": false } }
-JSON
-done
-
 cat <<EOF
 
 Done. Still to do by hand (see docs/RELEASING.md):
   1. Create a GitHub App with Contents, Pull requests and Issues: read & write; install it on $REPO.
      gh variable set SDK_BOT_APP_ID --repo $REPO --body <app id>
      gh secret set SDK_BOT_PRIVATE_KEY --repo $REPO < app-private-key.pem
-  2. Registries (details in docs/RELEASING.md): npm, PyPI and crates.io trusted publishing; Maven Central
-     namespace + secrets on the maven-central environment; Autodm-live/autodm-sdk-php mirror + Packagist.
+  2. Make the repository public, so installs from GitHub need no login (docs/INSTALL.md).
   3. gh secret set AUTODM_LIVE_API_KEY --repo $REPO   (a READ-ONLY key from Developer settings)
 EOF

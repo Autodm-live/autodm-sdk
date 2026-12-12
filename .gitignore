@@ -34,3 +34,4 @@ spec/build/
 .coverage
 .coverage.*
 clover.xml
+.release/

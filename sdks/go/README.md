@@ -4,7 +4,7 @@ The official Go SDK for the [AutoDM](https://autodm.live) public API and webhook
 `context.Context` everywhere, and retries safely.
 
 ```sh
-go get github.com/Autodm-live/autodm-sdk/sdks/go
+go get github.com/Autodm-live/autodm-sdk/sdks/go@v0.1.0
 ```
 
 ## Usage

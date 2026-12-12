@@ -58,9 +58,9 @@ every dependency buildable on it.
 
 - Independent semver per SDK, driven by Conventional Commits scoped to the SDK (`feat(python): ...`).
 - release-please (`release-please-config.json`) opens a release PR per SDK and writes its `CHANGELOG.md`.
-- Publishing uses each registry's trusted publishing (OIDC) where it exists: npm with provenance, PyPI, crates.io.
-  Maven Central and Packagist use repository secrets. No long-lived tokens are stored for npm or PyPI.
-- Go needs no publishing: the tag `sdks/go/vX.Y.Z` is the release.
+- Distribution is GitHub only (see INSTALL.md): packages are attached to each SDK's GitHub Release, Java is also on
+  GitHub Packages, Go reads the `sdks/go/vX.Y.Z` tag and Cargo reads the `rust-vX.Y.Z` tag. Moving a language to its
+  registry later only changes that SDK's release job.
 
 ## Status
 

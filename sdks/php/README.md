@@ -3,8 +3,10 @@
 The official PHP SDK for the [AutoDM](https://autodm.live) public API and webhooks. It needs PHP 8.2+, uses Guzzle 7
 (or any PSR-18 client), and retries safely.
 
+Add the package repository from [docs/INSTALL.md](../../docs/INSTALL.md#php) to your `composer.json`, then:
+
 ```sh
-composer require autodm/autodm-sdk
+composer require autodm/autodm-sdk:0.1.0
 ```
 
 ## Usage

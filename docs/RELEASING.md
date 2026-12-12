@@ -21,8 +21,8 @@ ci.yml (required check: ci-ok)
 main ── release.yml ── release-please PR per changed SDK ── auto-merge when ci-ok passes
                                                 ▼
                 tag (typescript-v1.2.0, python-v…, sdks/go/v…, php-v…, rust-v…, java-v…) → verify again → live contract
-                test → publish to npm / PyPI / Go proxy / Packagist mirror / crates.io / Maven Central
-                → install the published version back where the registry allows → any failure opens an issue
+                test → attach the package to the GitHub Release (Java also to GitHub Packages; Go and Rust use the tag)
+                → install it back from GitHub like a user would → any failure opens an issue
 ```
 
 ## What stops a regression
@@ -37,7 +37,7 @@ main ── release.yml ── release-please PR per changed SDK ── auto-mer
 | Retries, errors, webhooks or pagination regress | Unit tests, shared signature vectors, coverage floors (90% lines, 85% branches) |
 | Package broken for ESM, CJS or TypeScript consumers | publint, attw, and `smoke:pack` (installs the tarball, imports both ways, typechecks a consumer) |
 | The API behaves differently from its spec | `live.yml` every 6 hours plus before each publish, with responses validated against the spec |
-| The registry serves something different | The release installs the published version back from npm |
+| The released package is broken | Each release installs its package back from GitHub the way a user would |
 
 ## Switches
 
@@ -53,18 +53,10 @@ Repository variables, both on unless set to `false`:
 2. Create a GitHub App with Contents, Pull requests and Issues set to read and write, and install it on the repo. Set
    the variable `SDK_BOT_APP_ID` and the secret `SDK_BOT_PRIVATE_KEY`. This is needed because PRs opened with the
    default `GITHUB_TOKEN` don't trigger CI, so auto-merge would never fire.
-3. Registries, each trusting this repo's `release.yml` (no long-lived tokens where the registry allows it):
-   - **npm** `autodm-sdk`: trusted publishing, environment `npm`.
-   - **PyPI** `autodm-sdk`: trusted publisher (pending publisher works before the first upload), environment `pypi`.
-   - **crates.io** `autodm-sdk`: trusted publishing, environment `crates-io`. The very first publish has to be done by
-     hand (`cargo publish`) before crates.io lets you add a trusted publisher.
-   - **Maven Central** `live.autodm`: verify the namespace (DNS TXT on autodm.live) in the Central Portal, create a
-     user token and a GPG key, then set `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_SIGNING_KEY`,
-     `MAVEN_SIGNING_PASSWORD` on the `maven-central` environment.
-   - **Packagist** `autodm/autodm-sdk`: Packagist reads one package per git repo, so create the empty repo
-     `Autodm-live/autodm-sdk-php`, install the GitHub App on it too, and submit it on packagist.org with the GitHub
-     hook. Each PHP release pushes `sdks/php` there and tags `vX.Y.Z`.
-   - **Go**: nothing to set up. The tag `sdks/go/vX.Y.Z` is the release; the job checks proxy.golang.org serves it.
+3. Make the repository public. Installs from GitHub Releases, Go modules and Cargo git dependencies need no login
+   only for public repositories. Nothing else: there are no registry accounts, tokens or signing keys. Each release
+   attaches its package to the GitHub Release (see [INSTALL.md](INSTALL.md)), and Java also goes to GitHub Packages
+   with the workflow's own token.
 4. Create a read-only API key and save it as the secret `AUTODM_LIVE_API_KEY`.
 5. In the AutoDM API repo's deploy workflow, after a successful production deploy:
 

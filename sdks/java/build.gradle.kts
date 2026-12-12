@@ -58,9 +58,30 @@ tasks.jacocoTestCoverageVerification {
 
 tasks.check { dependsOn(tasks.jacocoTestCoverageVerification) }
 
+publishing {
+    repositories {
+        // Distribution through GitHub: GitHub Packages (needs a token to read) and jars attached to the GitHub Release.
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/Autodm-live/autodm-sdk")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR")
+                password = System.getenv("GITHUB_TOKEN")
+            }
+        }
+        maven {
+            name = "ReleaseDir"
+            url = uri(layout.buildDirectory.dir("release-repo"))
+        }
+    }
+}
+
 mavenPublishing {
+    // Maven Central is configured but unused until its namespace and secrets exist; signing only runs with a key.
     publishToMavenCentral()
-    signAllPublications()
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+        signAllPublications()
+    }
     coordinates("live.autodm", "autodm-sdk", version.toString())
     pom {
         name.set("AutoDM SDK")

@@ -4,8 +4,10 @@ The official TypeScript SDK for the [AutoDM](https://autodm.live) public API and
 Bun, Deno and Cloudflare Workers, has no runtime dependencies, and ships both ESM and CommonJS.
 
 ```sh
-npm install autodm-sdk
+npm install https://github.com/Autodm-live/autodm-sdk/releases/download/typescript-v0.1.0/autodm-sdk-0.1.0.tgz
 ```
+
+The SDK is distributed through GitHub; see [docs/INSTALL.md](../../docs/INSTALL.md) for every option.
 
 ## Usage
 
