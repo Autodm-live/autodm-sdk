@@ -130,7 +130,7 @@ export type components = {
             failCount: number;
             id: string;
             name: string;
-            platform: "INSTAGRAM" | "FACEBOOK" | "TELEGRAM" | "THREADS" | "X" | "TIKTOK" | "DISCORD";
+            platform: "INSTAGRAM" | "FACEBOOK" | "TELEGRAM" | "THREADS" | "X" | "TIKTOK" | "DISCORD" | "WHATSAPP";
             sentCount: number;
             status: "ACTIVE" | "DISABLED";
             trigger: components["schemas"]["AutomationTrigger"] | null;
@@ -2898,7 +2898,7 @@ export interface VerifyWebhookOptions {
 }
 
 // @public (undocumented)
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 // @public (undocumented)
 export const WEBHOOK_HEADERS: {

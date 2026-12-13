@@ -20,6 +20,7 @@ const (
 	AutomationPlatformTELEGRAM  AutomationPlatform = "TELEGRAM"
 	AutomationPlatformTHREADS   AutomationPlatform = "THREADS"
 	AutomationPlatformTIKTOK    AutomationPlatform = "TIKTOK"
+	AutomationPlatformWHATSAPP  AutomationPlatform = "WHATSAPP"
 	AutomationPlatformX         AutomationPlatform = "X"
 )
 
@@ -37,6 +38,8 @@ func (e AutomationPlatform) Valid() bool {
 	case AutomationPlatformTHREADS:
 		return true
 	case AutomationPlatformTIKTOK:
+		return true
+	case AutomationPlatformWHATSAPP:
 		return true
 	case AutomationPlatformX:
 		return true

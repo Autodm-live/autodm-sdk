@@ -247,7 +247,7 @@ export type paths = {
         put?: never;
         /**
          * Send a WhatsApp message
-         * @description Sends one message and returns it with status ACCEPTED (WhatsApp took it). Status updates arrive with GET /whatsapp/messages/{id} and the whatsapp.message.status webhook. A template can be sent at any time. A marketing template needs the contact's recorded marketing consent, and is refused for people who opted out. A new phone number gets a contact. text and products can only be sent within 24 hours of the person's last message. Send idempotencyKey (up to 200 characters) to retry safely: the same key returns the first result and never sends twice. The same key with a different body is refused. Error codes in "error": WHATSAPP_NOT_CONNECTED, CONTACT_NOT_FOUND, NO_MARKETING_CONSENT, MARKETING_OPTED_OUT, REPLY_WINDOW_CLOSED, TEMPLATE_NOT_SENDABLE, INVALID_MESSAGE, IDEMPOTENCY_KEY_REUSED, SEND_IN_PROGRESS, REJECTED_BY_WHATSAPP.
+         * @description Sends one message and returns it with status ACCEPTED (WhatsApp took it). Status updates arrive with GET /whatsapp/messages/{id} and the whatsapp.message.status webhook. A template can be sent at any time. A marketing template needs the contact's recorded marketing consent, and is refused for people who opted out. A new phone number gets a contact. text and products can only be sent within 24 hours of the person's last message. Send idempotencyKey (up to 200 characters) to retry safely: the same key returns the first result and never sends twice. The same key with a different body is refused. Error codes in "error": WHATSAPP_NOT_CONNECTED, CONTACT_NOT_FOUND, NO_MARKETING_CONSENT, MARKETING_OPTED_OUT, REPLY_WINDOW_CLOSED, TEMPLATE_NOT_SENDABLE, INVALID_MESSAGE, IDEMPOTENCY_KEY_REUSED, SEND_IN_PROGRESS, REJECTED_BY_WHATSAPP, TRIAL_LIMIT.
          */
         post: operations["sendWhatsAppMessage"];
         delete?: never;
@@ -580,7 +580,7 @@ export type components = {
             id: string;
             name: string;
             /** @enum {string} */
-            platform: "INSTAGRAM" | "FACEBOOK" | "TELEGRAM" | "THREADS" | "X" | "TIKTOK" | "DISCORD";
+            platform: "INSTAGRAM" | "FACEBOOK" | "TELEGRAM" | "THREADS" | "X" | "TIKTOK" | "DISCORD" | "WHATSAPP";
             sentCount: number;
             /** @enum {string} */
             status: "ACTIVE" | "DISABLED";
