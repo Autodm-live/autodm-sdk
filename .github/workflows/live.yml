@@ -1,12 +1,12 @@
 name: live-contract
 
-# Every 6 hours each SDK calls the real API with a read-only key. TypeScript and Python also validate every response
+# Once a day each SDK calls the real API with a read-only key. TypeScript and Python also validate every response
 # against spec/openapi.json; the others decode into their generated models. Catches the API drifting from its spec,
 # or an SDK breaking against it, before a user does.
 
 on:
   schedule:
-    - cron: '41 */6 * * *'
+    - cron: '41 4 * * *'
   workflow_dispatch:
 
 permissions:
