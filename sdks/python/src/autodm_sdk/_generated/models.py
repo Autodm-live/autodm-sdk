@@ -60,7 +60,7 @@ class Automation(BaseModel):
     )
     id: UUID
     name: str
-    platform: Literal["INSTAGRAM", "FACEBOOK", "TELEGRAM", "THREADS", "X", "TIKTOK", "DISCORD"]
+    platform: Literal["INSTAGRAM", "FACEBOOK", "TELEGRAM", "THREADS", "X", "TIKTOK", "DISCORD", "WHATSAPP"]
     status: Literal["ACTIVE", "DISABLED"]
     triggerCount: int
     sentCount: int

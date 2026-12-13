@@ -283,6 +283,7 @@ class Automation implements ModelInterface, ArrayAccess, \JsonSerializable
     public const PLATFORM_X = 'X';
     public const PLATFORM_TIKTOK = 'TIKTOK';
     public const PLATFORM_DISCORD = 'DISCORD';
+    public const PLATFORM_WHATSAPP = 'WHATSAPP';
     public const STATUS_ACTIVE = 'ACTIVE';
     public const STATUS_DISABLED = 'DISABLED';
 
@@ -301,6 +302,7 @@ class Automation implements ModelInterface, ArrayAccess, \JsonSerializable
             self::PLATFORM_X,
             self::PLATFORM_TIKTOK,
             self::PLATFORM_DISCORD,
+            self::PLATFORM_WHATSAPP,
         ];
     }
 

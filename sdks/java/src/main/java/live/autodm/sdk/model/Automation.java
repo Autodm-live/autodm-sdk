@@ -68,7 +68,9 @@ public class Automation {
     
     TIKTOK(String.valueOf("TIKTOK")),
     
-    DISCORD(String.valueOf("DISCORD"));
+    DISCORD(String.valueOf("DISCORD")),
+    
+    WHATSAPP(String.valueOf("WHATSAPP"));
 
     private String value;
 

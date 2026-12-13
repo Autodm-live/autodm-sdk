@@ -75,6 +75,8 @@ pub enum Platform {
     Tiktok,
     #[serde(rename = "DISCORD")]
     Discord,
+    #[serde(rename = "WHATSAPP")]
+    Whatsapp,
 }
 
 impl Default for Platform {
