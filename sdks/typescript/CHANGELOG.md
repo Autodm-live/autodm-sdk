@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/Autodm-live/autodm-sdk/compare/typescript-v0.1.1...typescript-v0.2.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* **spec:** sync the API spec (add WHATSAPP platform)
+
+### Features
+
+* **spec:** sync the API spec (add WHATSAPP platform) ([720a1d2](https://github.com/Autodm-live/autodm-sdk/commit/720a1d2e1b599d9126e834b9d0e2fa19337b7e08))
+
 ## [0.1.1](https://github.com/Autodm-live/autodm-sdk/compare/typescript-v0.1.0...typescript-v0.1.1) (2026-12-12)
 
 
