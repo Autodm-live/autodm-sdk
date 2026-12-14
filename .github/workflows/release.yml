@@ -10,6 +10,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Re-run release verification and publishing for an existing tag (e.g. java-v0.2.0)'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -25,37 +31,72 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     outputs:
-      typescript: ${{ steps.rp.outputs['sdks/typescript--release_created'] }}
-      typescript_tag: ${{ steps.rp.outputs['sdks/typescript--tag_name'] }}
-      typescript_version: ${{ steps.rp.outputs['sdks/typescript--version'] }}
-      python: ${{ steps.rp.outputs['sdks/python--release_created'] }}
-      python_tag: ${{ steps.rp.outputs['sdks/python--tag_name'] }}
-      python_version: ${{ steps.rp.outputs['sdks/python--version'] }}
-      go: ${{ steps.rp.outputs['sdks/go--release_created'] }}
-      go_tag: ${{ steps.rp.outputs['sdks/go--tag_name'] }}
-      php: ${{ steps.rp.outputs['sdks/php--release_created'] }}
-      php_tag: ${{ steps.rp.outputs['sdks/php--tag_name'] }}
-      php_version: ${{ steps.rp.outputs['sdks/php--version'] }}
-      rust: ${{ steps.rp.outputs['sdks/rust--release_created'] }}
-      rust_tag: ${{ steps.rp.outputs['sdks/rust--tag_name'] }}
-      rust_version: ${{ steps.rp.outputs['sdks/rust--version'] }}
-      java: ${{ steps.rp.outputs['sdks/java--release_created'] }}
-      java_tag: ${{ steps.rp.outputs['sdks/java--tag_name'] }}
-      java_version: ${{ steps.rp.outputs['sdks/java--version'] }}
+      typescript: ${{ steps.dispatch.outputs.typescript || steps.rp.outputs['sdks/typescript--release_created'] }}
+      typescript_tag: ${{ steps.dispatch.outputs.typescript_tag || steps.rp.outputs['sdks/typescript--tag_name'] }}
+      typescript_version: ${{ steps.dispatch.outputs.typescript_version || steps.rp.outputs['sdks/typescript--version'] }}
+      python: ${{ steps.dispatch.outputs.python || steps.rp.outputs['sdks/python--release_created'] }}
+      python_tag: ${{ steps.dispatch.outputs.python_tag || steps.rp.outputs['sdks/python--tag_name'] }}
+      python_version: ${{ steps.dispatch.outputs.python_version || steps.rp.outputs['sdks/python--version'] }}
+      go: ${{ steps.dispatch.outputs.go || steps.rp.outputs['sdks/go--release_created'] }}
+      go_tag: ${{ steps.dispatch.outputs.go_tag || steps.rp.outputs['sdks/go--tag_name'] }}
+      php: ${{ steps.dispatch.outputs.php || steps.rp.outputs['sdks/php--release_created'] }}
+      php_tag: ${{ steps.dispatch.outputs.php_tag || steps.rp.outputs['sdks/php--tag_name'] }}
+      php_version: ${{ steps.dispatch.outputs.php_version || steps.rp.outputs['sdks/php--version'] }}
+      rust: ${{ steps.dispatch.outputs.rust || steps.rp.outputs['sdks/rust--release_created'] }}
+      rust_tag: ${{ steps.dispatch.outputs.rust_tag || steps.rp.outputs['sdks/rust--tag_name'] }}
+      rust_version: ${{ steps.dispatch.outputs.rust_version || steps.rp.outputs['sdks/rust--version'] }}
+      java: ${{ steps.dispatch.outputs.java || steps.rp.outputs['sdks/java--release_created'] }}
+      java_tag: ${{ steps.dispatch.outputs.java_tag || steps.rp.outputs['sdks/java--tag_name'] }}
+      java_version: ${{ steps.dispatch.outputs.java_version || steps.rp.outputs['sdks/java--version'] }}
     steps:
+      - id: dispatch
+        if: inputs.tag != ''
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          case "$INPUT_TAG" in
+            typescript-v*)
+              echo "typescript=true" >> "$GITHUB_OUTPUT"
+              echo "typescript_tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+              echo "typescript_version=${INPUT_TAG#typescript-v}" >> "$GITHUB_OUTPUT" ;;
+            python-v*)
+              echo "python=true" >> "$GITHUB_OUTPUT"
+              echo "python_tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+              echo "python_version=${INPUT_TAG#python-v}" >> "$GITHUB_OUTPUT" ;;
+            sdks/go/v*)
+              echo "go=true" >> "$GITHUB_OUTPUT"
+              echo "go_tag=$INPUT_TAG" >> "$GITHUB_OUTPUT" ;;
+            php-v*)
+              echo "php=true" >> "$GITHUB_OUTPUT"
+              echo "php_tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+              echo "php_version=${INPUT_TAG#php-v}" >> "$GITHUB_OUTPUT" ;;
+            rust-v*)
+              echo "rust=true" >> "$GITHUB_OUTPUT"
+              echo "rust_tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+              echo "rust_version=${INPUT_TAG#rust-v}" >> "$GITHUB_OUTPUT" ;;
+            java-v*)
+              echo "java=true" >> "$GITHUB_OUTPUT"
+              echo "java_tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+              echo "java_version=${INPUT_TAG#java-v}" >> "$GITHUB_OUTPUT" ;;
+            *)
+              echo "::error::Unsupported tag format: $INPUT_TAG"
+              exit 1 ;;
+          esac
       - id: app
+        if: inputs.tag == ''
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ vars.SDK_BOT_APP_ID }}
           private-key: ${{ secrets.SDK_BOT_PRIVATE_KEY }}
       - id: rp
+        if: inputs.tag == ''
         uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         with:
           token: ${{ steps.app.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
       - name: Auto-merge release PRs when CI passes
-        if: steps.rp.outputs.prs_created == 'true' && vars.AUTO_RELEASE != 'false'
+        if: inputs.tag == '' && steps.rp.outputs.prs_created == 'true' && vars.AUTO_RELEASE != 'false'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           PRS: ${{ steps.rp.outputs.prs }}
@@ -80,6 +121,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.release-please.outputs.typescript_tag }}
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -104,9 +146,16 @@ jobs:
           pnpm pack --pack-destination ../../.release
           gh release upload "$TAG" ../../.release/autodm-sdk-$VERSION.tgz --clobber --repo "$GITHUB_REPOSITORY"
       - name: Install it from GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           dir=$(mktemp -d) && cd "$dir" && npm init -y >/dev/null
-          npm install --no-audit --no-fund "$RELEASES/$TAG/autodm-sdk-$VERSION.tgz"
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = "true" ]; then
+            gh release download "$TAG" -p "autodm-sdk-$VERSION.tgz" --repo "$GITHUB_REPOSITORY" -D "$dir"
+            npm install --no-audit --no-fund "$dir/autodm-sdk-$VERSION.tgz"
+          else
+            npm install --no-audit --no-fund "$RELEASES/$TAG/autodm-sdk-$VERSION.tgz"
+          fi
           node -e "const s=require('autodm-sdk'); if (s.VERSION !== process.env.VERSION) throw new Error('got ' + s.VERSION)"
 
   python:
@@ -124,6 +173,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.release-please.outputs.python_tag }}
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Verify
@@ -143,9 +193,16 @@ jobs:
           rm -rf dist && uv build
           gh release upload "$TAG" dist/* --clobber --repo "$GITHUB_REPOSITORY"
       - name: Install it from GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           uv venv -q /tmp/v
-          uv pip install -q --python /tmp/v/bin/python "$RELEASES/$TAG/autodm_sdk-$VERSION-py3-none-any.whl"
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = "true" ]; then
+            gh release download "$TAG" -p "autodm_sdk-$VERSION-py3-none-any.whl" --repo "$GITHUB_REPOSITORY" -D /tmp/v
+            uv pip install -q --python /tmp/v/bin/python "/tmp/v/autodm_sdk-$VERSION-py3-none-any.whl"
+          else
+            uv pip install -q --python /tmp/v/bin/python "$RELEASES/$TAG/autodm_sdk-$VERSION-py3-none-any.whl"
+          fi
           /tmp/v/bin/python -c "import autodm_sdk, os; assert autodm_sdk.__version__ == os.environ['VERSION']"
 
   go:
@@ -160,6 +217,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.release-please.outputs.go_tag }}
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -173,9 +231,15 @@ jobs:
           ./scripts/coverage.sh
           go test -run TestLiveContract ./...
       - name: Install it from GitHub (the Go proxy reads the tag)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           dir=$(mktemp -d) && cd "$dir"
           go mod init smoke >/dev/null 2>&1
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = "true" ]; then
+            export GOPRIVATE="github.com/${GITHUB_REPOSITORY%%/*}/*"
+            git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          fi
           for i in $(seq 1 10); do go get "github.com/Autodm-live/autodm-sdk/sdks/go@${TAG#sdks/go/}" && exit 0; sleep 20; done
           exit 1
 
@@ -194,6 +258,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.release-please.outputs.php_tag }}
           persist-credentials: false
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -216,13 +281,20 @@ jobs:
           git -C ../.. archive --format=zip --prefix= -o "$PWD/autodm-sdk-php-$VERSION.zip" "HEAD:sdks/php"
           gh release upload "$TAG" "autodm-sdk-php-$VERSION.zip" --clobber --repo "$GITHUB_REPOSITORY"
       - name: Install it from GitHub with Composer
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           dir=$(mktemp -d) && cd "$dir"
+          dist_url="$RELEASES/$TAG/autodm-sdk-php-$VERSION.zip"
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = "true" ]; then
+            gh release download "$TAG" -p "autodm-sdk-php-$VERSION.zip" --repo "$GITHUB_REPOSITORY" -D "$dir"
+            dist_url="$dir/autodm-sdk-php-$VERSION.zip"
+          fi
           cat > composer.json <<JSON
           {
             "repositories": [{ "type": "package", "package": {
               "name": "autodm/autodm-sdk", "version": "$VERSION",
-              "dist": { "url": "$RELEASES/$TAG/autodm-sdk-php-$VERSION.zip", "type": "zip" },
+              "dist": { "url": "$dist_url", "type": "zip" },
               "require": { "php": ">=8.2", "ext-json": "*", "guzzlehttp/guzzle": "^7.8", "psr/http-client": "^1.0" },
               "autoload": { "psr-4": { "AutoDM\\\\": "src/" } }
             } }],
@@ -247,6 +319,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.release-please.outputs.rust_tag }}
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
@@ -265,8 +338,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" "target/package/autodm-sdk-$VERSION.crate" --clobber --repo "$GITHUB_REPOSITORY"
       - name: Install it from GitHub with Cargo
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           dir=$(mktemp -d) && cd "$dir"
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = "true" ]; then
+            export CARGO_NET_GIT_FETCH_WITH_CLI=true
+            git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+          fi
           cargo new -q smoke && cd smoke
           echo "autodm-sdk = { git = \"https://github.com/$GITHUB_REPOSITORY\", tag = \"$TAG\" }" >> Cargo.toml
           echo 'fn main() { let _ = autodm_sdk::Client::builder().api_key("k").build().unwrap(); }' > src/main.rs
@@ -288,6 +367,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.release-please.outputs.java_tag }}
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
