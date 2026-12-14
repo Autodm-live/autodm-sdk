@@ -19,6 +19,7 @@ test('breaking spec change needs "!" or the not-breaking label', () => {
   assert.equal(evaluate({ ...base, title: 'feat(spec): sync', breakingReport }).length, 1);
   assert.deepEqual(evaluate({ ...base, title: 'feat(spec)!: sync', breakingReport }), []);
   assert.deepEqual(evaluate({ ...base, title: 'feat(spec): sync', breakingReport, labels: ['not-breaking'] }), []);
+  assert.deepEqual(evaluate({ ...base, title: 'chore: release', breakingReport: 'No changes detected\n' }), []);
 });
 
 test('removed public API lines need "!" when the spec is not the cause', () => {

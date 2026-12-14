@@ -20,7 +20,8 @@ export function evaluate({ title, labels, breakingReport, apiReportDiff, surface
   const markedBreaking = Boolean(match[3]);
   const reviewed = labels.includes('not-breaking');
 
-  const specBreaking = breakingReport.trim().length > 0;
+  const trimmedBreaking = breakingReport.trim();
+  const specBreaking = trimmedBreaking.length > 0 && !/^No changes detected$/i.test(trimmedBreaking);
   const removedApiLines = apiReportDiff
     .split('\n')
     .filter((line) => line.startsWith('-') && !line.startsWith('---') && line.slice(1).trim() !== '');

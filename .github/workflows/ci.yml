@@ -233,11 +233,13 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
+      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+        if: matrix.toolchain == 'stable'
+        with:
+          tool: cargo-llvm-cov
       - name: Coverage floor on hand-written code
         if: matrix.toolchain == 'stable'
-        run: |
-          cargo install cargo-llvm-cov --locked --version 0.6.16
-          cargo llvm-cov --locked --ignore-filename-regex 'src/models/' --fail-under-lines 90
+        run: cargo llvm-cov --locked --ignore-filename-regex 'src/models/' --fail-under-lines 90
       - name: The crate packages
         run: cargo package --locked
 
@@ -281,13 +283,20 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Base versions of the spec and API report
+        id: base
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           mkdir -p .ci
           git show "$BASE_SHA:spec/openapi.json" > .ci/base-openapi.json
           git diff "$BASE_SHA" HEAD -- sdks/typescript/etc/ > .ci/api-report.diff || true
+          if cmp -s .ci/base-openapi.json spec/openapi.json; then
+            echo "spec_changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "spec_changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Breaking changes in the spec
+        if: steps.base.outputs.spec_changed == 'true'
         uses: oasdiff/oasdiff-action/breaking@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
         with:
           base: .ci/base-openapi.json
@@ -303,8 +312,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           if git cat-file -e "$BASE_SHA:sdks/python/src/autodm_sdk/__init__.py" 2>/dev/null; then
-            cd sdks/python
-            uvx griffe@1.5.5 check autodm_sdk --search src --against "$BASE_SHA" > ../../.ci/python-surface.txt 2>&1 || true
+            if uvx -q griffe@1.5.5 check autodm_sdk --search sdks/python/src --against "$BASE_SHA" > .ci/python-surface.raw 2>&1; then
+              : > .ci/python-surface.txt
+            else
+              cp .ci/python-surface.raw .ci/python-surface.txt
+            fi
           fi
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         if: needs.changes.outputs.rust == 'true'
