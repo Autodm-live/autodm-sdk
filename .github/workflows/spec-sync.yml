@@ -103,7 +103,7 @@ jobs:
         id: kind
         if: steps.pull.outputs.changed == 'true'
         run: |
-          if [ -s .ci/breaking.txt ]; then
+          if [ -s .ci/breaking.txt ] && ! grep -qx 'No changes detected' .ci/breaking.txt; then
             echo "title=feat(spec)!: sync the API spec (breaking)" >> "$GITHUB_OUTPUT"
             echo "labels=spec,breaking" >> "$GITHUB_OUTPUT"
             echo "automerge=false" >> "$GITHUB_OUTPUT"
@@ -120,7 +120,7 @@ jobs:
             echo 'body<<BODY_EOF'
             echo 'Synced from https://api.autodm.live/public/v1/openapi.json. Fixtures, generated types and the API report were regenerated.'
             echo
-            if [ -s .ci/breaking.txt ]; then
+            if [ -s .ci/breaking.txt ] && ! grep -qx 'No changes detected' .ci/breaking.txt; then
               echo '## Breaking changes'
               echo
               echo 'A human must review this PR: describe what SDK users have to change in the squash message.'
