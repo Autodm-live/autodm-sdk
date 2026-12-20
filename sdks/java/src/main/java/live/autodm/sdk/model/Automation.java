@@ -1,6 +1,6 @@
 /*
  * AutoDM Public API
- * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and send templates, text and products under /whatsapp.
+ * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and list published Flows and send templates, text, products and Flows under /whatsapp.
  *
  * The version of the OpenAPI document: 1.0.0
  * 
@@ -68,7 +68,9 @@ public class Automation {
     
     TIKTOK(String.valueOf("TIKTOK")),
     
-    DISCORD(String.valueOf("DISCORD"));
+    DISCORD(String.valueOf("DISCORD")),
+    
+    WHATSAPP(String.valueOf("WHATSAPP"));
 
     private String value;
 

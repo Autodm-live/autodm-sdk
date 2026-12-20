@@ -17,9 +17,10 @@ final class CoverageTest extends TestCase
                 }
             }
         }
-        $generic = self::AUTOMATION + ['format' => 'TEXT', 'messages' => [], 'accounts' => [], 'templates' => [], 'contacts' => [], 'automations' => [], 'page' => 1, 'totalPages' => 1];
-        $replies = array_fill(0, 19, self::json(200, $generic));
-        foreach ([16, 17, 18] as $i) {
+        $generic = self::AUTOMATION + ['format' => 'TEXT', 'messages' => [], 'accounts' => [], 'templates' => [], 'flows' => [], 'contacts' => [], 'automations' => [], 'page' => 1, 'totalPages' => 1];
+        $replies = array_fill(0, count($expected), self::json(200, $generic));
+        // The three message calls come last and return a delivery status.
+        foreach (array_keys(array_slice($replies, -3, null, true)) as $i) {
             $replies[$i] = self::json(200, ['status' => 'ACCEPTED'] + $generic);
         }
         $c = $this->client($replies);
@@ -35,6 +36,7 @@ final class CoverageTest extends TestCase
         $c->templates->retrieve($id);
         $c->whatsapp->accounts->list();
         $c->whatsapp->templates->list('a');
+        $c->whatsapp->flows->list('a');
         $c->whatsapp->contacts->list('a');
         $c->whatsapp->contacts->create([]);
         $c->whatsapp->contacts->retrieve($id);

@@ -1,7 +1,7 @@
 /*
  * AutoDM Public API
  *
- * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and send templates, text and products under /whatsapp.
+ * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and list published Flows and send templates, text, products and Flows under /whatsapp.
  *
  * The version of the OpenAPI document: 1.0.0
  *
@@ -11,7 +11,7 @@
 use crate::models;
 use serde::{Deserialize, Serialize};
 
-/// WhatsAppMessageSend : Send one of template, text or products, to a phone number (to) or an existing contact (contactId).
+/// WhatsAppMessageSend : Send one of template, text, products or flow, to a phone number (to) or an existing contact (contactId).
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WhatsAppMessageSend {
     #[serde(rename = "accountId")]
@@ -30,12 +30,14 @@ pub struct WhatsAppMessageSend {
     pub text: Option<String>,
     #[serde(rename = "products", skip_serializing_if = "Option::is_none")]
     pub products: Option<models::WhatsAppProducts>,
+    #[serde(rename = "flow", skip_serializing_if = "Option::is_none")]
+    pub flow: Option<models::WhatsAppFlowMessage>,
     #[serde(rename = "idempotencyKey", skip_serializing_if = "Option::is_none")]
     pub idempotency_key: Option<String>,
 }
 
 impl WhatsAppMessageSend {
-    /// Send one of template, text or products, to a phone number (to) or an existing contact (contactId).
+    /// Send one of template, text, products or flow, to a phone number (to) or an existing contact (contactId).
     pub fn new(account_id: uuid::Uuid) -> WhatsAppMessageSend {
         WhatsAppMessageSend {
             account_id,
@@ -45,6 +47,7 @@ impl WhatsAppMessageSend {
             template: None,
             text: None,
             products: None,
+            flow: None,
             idempotency_key: None,
         }
     }
@@ -58,6 +61,8 @@ pub enum Type {
     Text,
     #[serde(rename = "products")]
     Products,
+    #[serde(rename = "flow")]
+    Flow,
 }
 
 impl Default for Type {

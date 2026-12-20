@@ -23,7 +23,7 @@ func TestEveryOperationInTheSpecHasAMethod(t *testing.T) {
 		}
 	}
 
-	api := newFakeAPI(t, reply{status: 200, body: `{"accounts":[],"templates":[],"contacts":[],"messages":[],"automations":[],"page":1,"totalPages":1}`})
+	api := newFakeAPI(t, reply{status: 200, body: `{"accounts":[],"templates":[],"flows":[],"contacts":[],"messages":[],"automations":[],"page":1,"totalPages":1}`})
 	c := api.client(t)
 	ctx, id := context.Background(), "{id}"
 	calls := []func() error{
@@ -38,6 +38,7 @@ func TestEveryOperationInTheSpecHasAMethod(t *testing.T) {
 		func() error { _, err := c.Templates.Get(ctx, id); return err },
 		func() error { _, err := c.WhatsApp.Accounts.List(ctx); return err },
 		func() error { _, err := c.WhatsApp.Templates.List(ctx, "a"); return err },
+		func() error { _, err := c.WhatsApp.Flows.List(ctx, "a"); return err },
 		func() error {
 			_, err := c.WhatsApp.Contacts.List(ctx, WhatsAppContactListParams{AccountID: "a"})
 			return err

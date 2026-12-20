@@ -35,6 +35,27 @@ const message = await autodm.whatsapp.messages.send({
 `whatsapp.messages.send` adds an `idempotencyKey` when you leave it out, so a retried request never sends twice.
 Pass your own key (an order id, for example) to make your own retries safe too.
 
+## Send a WhatsApp Flow
+
+List published Flows using either key scope. Sending requires a write key and a message from the contact
+within the last 24 hours. Use the same `requestId` for retries.
+
+```ts
+const flows = await autodm.whatsapp.flows.list({ accountId });
+const flow = flows.find((item) => item.id === selectedFlowId);
+if (!flow) throw new Error('Choose a published WhatsApp Flow.');
+
+const sent = await autodm.whatsapp.messages.send({
+  accountId,
+  contactId,
+  flow: { flowId: flow.id, body: 'How was your visit?', cta: 'Give feedback' },
+  idempotencyKey: requestId,
+});
+```
+
+The body allows up to 1,024 characters. The button label allows up to 20 characters without emoji or line breaks.
+Use `sent.id` to retrieve the delivery status and `sent.flowId` to identify the Flow.
+
 ## Webhooks
 
 Pass the raw body, not parsed JSON: re-serialising changes the bytes and the signature no longer matches.

@@ -130,7 +130,7 @@ export type components = {
             failCount: number;
             id: string;
             name: string;
-            platform: "INSTAGRAM" | "FACEBOOK" | "TELEGRAM" | "THREADS" | "X" | "TIKTOK" | "DISCORD";
+            platform: "INSTAGRAM" | "FACEBOOK" | "TELEGRAM" | "THREADS" | "X" | "TIKTOK" | "DISCORD" | "WHATSAPP";
             sentCount: number;
             status: "ACTIVE" | "DISABLED";
             trigger: components["schemas"]["AutomationTrigger"] | null;
@@ -159,8 +159,10 @@ export type components = {
             platform?: "INSTAGRAM" | "FACEBOOK" | "TELEGRAM" | "THREADS" | "X" | "TIKTOK" | "DISCORD";
             responseType?: "DM_ONLY" | "COMMENT_ONLY" | "BOTH";
             specificMediaId?: string;
+            status?: "ACTIVE" | "DISABLED";
             telegramBotId?: string;
             threadsAccountId?: string;
+            tiktokAccountId?: string;
             triggerType?: "COMMENT" | "DIRECT_MESSAGE" | "STORY_REPLY" | "STORY_MENTION" | "START_LINK" | "MENTION" | "REACTION" | "NEW_MEMBER" | "SLASH_COMMAND" | "SERVER_BOOST" | "MEMBER_LEAVE";
             xAccountId?: string;
         };
@@ -564,6 +566,16 @@ export type components = {
             name?: string | null;
             tags?: string[];
         };
+        WhatsAppFlow: {
+            categories: string[];
+            id: string;
+            name: string;
+        };
+        WhatsAppFlowMessage: {
+            body: string;
+            cta: string;
+            flowId: string;
+        };
         WhatsAppMessage: {
             accountId?: string;
             contactId?: string | null;
@@ -574,6 +586,7 @@ export type components = {
                 message?: string;
             } | null;
             failedAt?: string | null;
+            flowId?: string | null;
             id?: string;
             idempotencyKey?: string | null;
             messageId?: string | null;
@@ -582,11 +595,12 @@ export type components = {
             status?: "PENDING" | "ACCEPTED" | "SENT" | "DELIVERED" | "READ" | "FAILED";
             templateId?: string | null;
             to?: string;
-            type?: "template" | "text" | "products";
+            type?: "template" | "text" | "products" | "flow";
         };
         WhatsAppMessageSend: {
             accountId: string;
             contactId?: string;
+            flow?: components["schemas"]["WhatsAppFlowMessage"];
             idempotencyKey?: string;
             products?: components["schemas"]["WhatsAppProducts"];
             template?: {
@@ -597,7 +611,7 @@ export type components = {
             };
             text?: string;
             to?: string;
-            type?: "template" | "text" | "products";
+            type?: "template" | "text" | "products" | "flow";
         };
         WhatsAppMessageStatusData: {
             accountId: string;
@@ -1669,6 +1683,83 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    // (undocumented)
+    listWhatsAppFlows: {
+        parameters: {
+            query: {
+                accountId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        flows: components["schemas"]["WhatsAppFlow"][];
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2775,6 +2866,22 @@ export type paths = {
         patch: operations["updateWhatsAppContact"];
         trace?: never;
     };
+    "/whatsapp/flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listWhatsAppFlows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/whatsapp/messages": {
         parameters: {
             query?: never;
@@ -2898,7 +3005,7 @@ export interface VerifyWebhookOptions {
 }
 
 // @public (undocumented)
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 // @public (undocumented)
 export const WEBHOOK_HEADERS: {
@@ -3230,6 +3337,8 @@ export class WhatsApp {
     // (undocumented)
     readonly contacts: WhatsAppContacts;
     // (undocumented)
+    readonly flows: WhatsAppFlows;
+    // (undocumented)
     readonly messages: WhatsAppMessages;
     // (undocumented)
     readonly templates: WhatsAppTemplates;
@@ -3277,6 +3386,21 @@ export class WhatsAppContacts {
 
 // @public (undocumented)
 export type WhatsAppContactUpdateParams = Schemas['WhatsAppContactUpdate'];
+
+// @public (undocumented)
+export type WhatsAppFlow = Schemas['WhatsAppFlow'];
+
+// @public (undocumented)
+export type WhatsAppFlowListParams = Query<'listWhatsAppFlows'>;
+
+// @public (undocumented)
+export type WhatsAppFlowMessage = Schemas['WhatsAppFlowMessage'];
+
+// @public (undocumented)
+export class WhatsAppFlows {
+    constructor(http: HttpClient);
+    list(params: WhatsAppFlowListParams, options?: RequestOptions): Promise<WhatsAppFlow[]>;
+}
 
 // @public (undocumented)
 export type WhatsAppMessage = Schemas['WhatsAppMessage'];

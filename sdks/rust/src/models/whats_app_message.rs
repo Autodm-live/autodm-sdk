@@ -1,7 +1,7 @@
 /*
  * AutoDM Public API
  *
- * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and send templates, text and products under /whatsapp.
+ * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and list published Flows and send templates, text, products and Flows under /whatsapp.
  *
  * The version of the OpenAPI document: 1.0.0
  *
@@ -35,6 +35,14 @@ pub struct WhatsAppMessage {
         skip_serializing_if = "Option::is_none"
     )]
     pub template_id: Option<Option<uuid::Uuid>>,
+    /// Meta Flow ID for Flow sends.
+    #[serde(
+        rename = "flowId",
+        default,
+        with = "::serde_with::rust::double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub flow_id: Option<Option<String>>,
     #[serde(rename = "status", skip_serializing_if = "Option::is_none")]
     pub status: Option<Status>,
     /// The WhatsApp message id (wamid), also sent in webhooks.
@@ -100,6 +108,7 @@ impl WhatsAppMessage {
             to: None,
             r#type: None,
             template_id: None,
+            flow_id: None,
             status: None,
             message_id: None,
             error: None,
@@ -121,6 +130,8 @@ pub enum Type {
     Text,
     #[serde(rename = "products")]
     Products,
+    #[serde(rename = "flow")]
+    Flow,
 }
 
 impl Default for Type {

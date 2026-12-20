@@ -7,6 +7,8 @@ import type {
   WhatsAppContactListParams,
   WhatsAppContactPage,
   WhatsAppContactUpdateParams,
+  WhatsAppFlow,
+  WhatsAppFlowListParams,
   WhatsAppMessage,
   WhatsAppMessageListParams,
   WhatsAppMessagePage,
@@ -38,6 +40,19 @@ export class WhatsAppTemplates {
       options,
     );
     return result.templates;
+  }
+}
+
+export class WhatsAppFlows {
+  constructor(private readonly http: HttpClient) {}
+
+  /** Published native Flows for one number */
+  async list(params: WhatsAppFlowListParams, options?: RequestOptions): Promise<WhatsAppFlow[]> {
+    const result = await this.http.request<{ flows: WhatsAppFlow[] }>(
+      { method: 'GET', path: '/whatsapp/flows', query: params, idempotent: true },
+      options,
+    );
+    return result.flows;
   }
 }
 
@@ -86,7 +101,7 @@ export class WhatsAppMessages {
   constructor(private readonly http: HttpClient) {}
 
   /**
-   * Sends a template, text or product message. An idempotencyKey is added when you leave it out,
+   * Sends a template, text, product or Flow message. An idempotencyKey is added when you leave it out,
    * so a retried request never sends the message twice.
    */
   send(params: WhatsAppMessageSendParams, options?: RequestOptions): Promise<WhatsAppMessage> {
@@ -117,12 +132,14 @@ export class WhatsAppMessages {
 export class WhatsApp {
   readonly accounts: WhatsAppAccounts;
   readonly templates: WhatsAppTemplates;
+  readonly flows: WhatsAppFlows;
   readonly contacts: WhatsAppContacts;
   readonly messages: WhatsAppMessages;
 
   constructor(http: HttpClient) {
     this.accounts = new WhatsAppAccounts(http);
     this.templates = new WhatsAppTemplates(http);
+    this.flows = new WhatsAppFlows(http);
     this.contacts = new WhatsAppContacts(http);
     this.messages = new WhatsAppMessages(http);
   }

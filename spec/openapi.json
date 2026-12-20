@@ -3,7 +3,7 @@
   "info": {
     "title": "AutoDM Public API",
     "version": "1.0.0",
-    "description": "Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and send templates, text and products under /whatsapp."
+    "description": "Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and list published Flows and send templates, text, products and Flows under /whatsapp."
   },
   "servers": [
     {
@@ -1270,6 +1270,133 @@
         }
       }
     },
+    "/whatsapp/flows": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "operationId": "listWhatsAppFlows",
+        "summary": "List published WhatsApp Flows",
+        "description": "Lists the published native Flows for a connected number. Use the returned string id as flow.flowId when sending. Manage drafts and previews in the dashboard.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": true,
+            "description": "The WhatsApp number, from GET /whatsapp/accounts.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published Flows",
+            "headers": {
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimitPolicy"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "flows"
+                  ],
+                  "properties": {
+                    "flows": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WhatsAppFlow"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, invalid, or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Connected WhatsApp number not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The key exceeded its requests for this minute.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The public API or WhatsApp is turned off for this account, or request limiting is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/whatsapp/contacts": {
       "get": {
         "tags": [
@@ -1890,7 +2017,7 @@
         ],
         "operationId": "sendWhatsAppMessage",
         "summary": "Send a WhatsApp message",
-        "description": "Sends one message and returns it with status ACCEPTED (WhatsApp took it). Status updates arrive with GET /whatsapp/messages/{id} and the whatsapp.message.status webhook. A template can be sent at any time. A marketing template needs the contact's recorded marketing consent, and is refused for people who opted out. A new phone number gets a contact. text and products can only be sent within 24 hours of the person's last message. Send idempotencyKey (up to 200 characters) to retry safely: the same key returns the first result and never sends twice. The same key with a different body is refused. Error codes in \"error\": WHATSAPP_NOT_CONNECTED, CONTACT_NOT_FOUND, NO_MARKETING_CONSENT, MARKETING_OPTED_OUT, REPLY_WINDOW_CLOSED, TEMPLATE_NOT_SENDABLE, INVALID_MESSAGE, IDEMPOTENCY_KEY_REUSED, SEND_IN_PROGRESS, REJECTED_BY_WHATSAPP.",
+        "description": "Sends one message and returns it with status ACCEPTED (WhatsApp took it). Status updates arrive with GET /whatsapp/messages/{id} and the whatsapp.message.status webhook. A template can be sent at any time. A marketing template needs the contact's recorded marketing consent, and is refused for people who opted out. A new phone number gets a contact. Text, products and published Flows can only be sent within 24 hours of the person's last message. For a Flow, send flow.flowId from GET /whatsapp/flows, flow.body and flow.cta. AutoDM supplies the Flow token and launch data. Send idempotencyKey (up to 200 characters) to retry safely: the same key returns the first result and never sends twice. The same key with a different body is refused. Error codes in \"error\": WHATSAPP_NOT_CONNECTED, CONTACT_NOT_FOUND, NO_MARKETING_CONSENT, MARKETING_OPTED_OUT, REPLY_WINDOW_CLOSED, TEMPLATE_NOT_SENDABLE, INVALID_MESSAGE, IDEMPOTENCY_KEY_REUSED, SEND_IN_PROGRESS, REJECTED_BY_WHATSAPP, TRIAL_LIMIT.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1957,7 +2084,7 @@
             }
           },
           "404": {
-            "description": "The number, contact or template was not found.",
+            "description": "The number, contact, Flow or template was not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1977,7 +2104,7 @@
             }
           },
           "422": {
-            "description": "The message cannot be sent: no marketing consent, opted out, the 24 hour window is closed, the template is not sendable, or WhatsApp refused it (details.message holds the stored message).",
+            "description": "The message cannot be sent: no marketing consent, opted out, the 24 hour window is closed, the template or Flow is not sendable, or WhatsApp refused it (details.message holds the stored message).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2509,7 +2636,8 @@
               "THREADS",
               "X",
               "TIKTOK",
-              "DISCORD"
+              "DISCORD",
+              "WHATSAPP"
             ]
           },
           "status": {
@@ -2653,6 +2781,18 @@
           "xAccountId": {
             "type": "string",
             "format": "uuid"
+          },
+          "tiktokAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ],
+            "description": "Use DISABLED to create a paused automation."
           },
           "discordBotId": {
             "type": "string",
@@ -3371,12 +3511,61 @@
           }
         }
       },
+      "WhatsAppFlow": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "categories"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Meta Flow ID. Keep it as a string."
+          },
+          "name": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WhatsAppFlowMessage": {
+        "type": "object",
+        "required": [
+          "flowId",
+          "body",
+          "cta"
+        ],
+        "properties": {
+          "flowId": {
+            "type": "string",
+            "pattern": "^[0-9]{1,32}$",
+            "description": "Published Flow ID from GET /whatsapp/flows for this number."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "cta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "description": "Button label without emojis or line breaks."
+          }
+        }
+      },
       "WhatsAppMessageSend": {
         "type": "object",
         "required": [
           "accountId"
         ],
-        "description": "Send one of template, text or products, to a phone number (to) or an existing contact (contactId).",
+        "description": "Send one of template, text, products or flow, to a phone number (to) or an existing contact (contactId).",
         "properties": {
           "accountId": {
             "type": "string",
@@ -3395,7 +3584,8 @@
             "enum": [
               "template",
               "text",
-              "products"
+              "products",
+              "flow"
             ],
             "description": "Optional: taken from the field you send."
           },
@@ -3430,6 +3620,9 @@
           "products": {
             "$ref": "#/components/schemas/WhatsAppProducts"
           },
+          "flow": {
+            "$ref": "#/components/schemas/WhatsAppFlowMessage"
+          },
           "idempotencyKey": {
             "type": "string",
             "maxLength": 200
@@ -3462,7 +3655,8 @@
             "enum": [
               "template",
               "text",
-              "products"
+              "products",
+              "flow"
             ]
           },
           "templateId": {
@@ -3471,6 +3665,13 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "flowId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Meta Flow ID for Flow sends."
           },
           "status": {
             "type": "string",

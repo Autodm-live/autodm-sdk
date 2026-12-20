@@ -11,7 +11,7 @@ use crate::error::Error;
 use crate::models::{
     Automation, AutomationCreate, AutomationPage, AutomationStats, Template, TemplateCreate,
     TemplatePage, WhatsAppAccount, WhatsAppContact, WhatsAppContactCreate, WhatsAppContactUpdate,
-    WhatsAppMessage, WhatsAppMessageSend, WhatsAppTemplate,
+    WhatsAppFlow, WhatsAppMessage, WhatsAppMessageSend, WhatsAppTemplate,
 };
 
 fn seg(id: &str) -> String {
@@ -294,6 +294,20 @@ impl<'a> WhatsApp<'a> {
         Ok(out.templates)
     }
 
+    /// Published native Flows for one number.
+    pub async fn flows(&self, account_id: &str) -> Result<Vec<WhatsAppFlow>, Error> {
+        #[derive(Deserialize)]
+        struct Out {
+            flows: Vec<WhatsAppFlow>,
+        }
+        let q = [("accountId", account_id.to_owned())];
+        let out: Out = self
+            .client
+            .request(Method::GET, "/whatsapp/flows", &q, None, true)
+            .await?;
+        Ok(out.flows)
+    }
+
     /// Contacts and their marketing consent.
     pub fn contacts(&self) -> WhatsAppContacts<'a> {
         WhatsAppContacts {
@@ -450,7 +464,7 @@ pub struct WhatsAppMessages<'a> {
 }
 
 impl<'a> WhatsAppMessages<'a> {
-    /// Sends a template, text or product message. When `idempotency_key` is empty a random one is set,
+    /// Sends a template, text, product or Flow message. When `idempotency_key` is empty a random one is set,
     /// and every retry reuses it, so the person never gets the message twice.
     pub async fn send(&self, params: &WhatsAppMessageSend) -> Result<WhatsAppMessage, Error> {
         let mut body = params.clone();

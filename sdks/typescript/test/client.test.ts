@@ -123,6 +123,26 @@ describe('retries', () => {
     expect(calls).toHaveLength(2);
   });
 
+  it('lists published Flows for the number and sends the chosen string ID unchanged', async () => {
+    const accountId = 'acc';
+    const flowId = '9007199254740993';
+    const published = { id: flowId, name: 'Feedback', categories: ['SURVEY'] };
+    const { fetch, calls } = mockFetch(
+      json(200, { flows: [published] }),
+      json(201, { type: 'flow', flowId, status: 'ACCEPTED' }),
+    );
+    const { whatsapp } = client(fetch);
+    const flows = await whatsapp.flows.list({ accountId });
+    expect(calls[0]?.url.searchParams.get('accountId')).toBe(accountId);
+    expect(flows).toEqual([published]);
+    const selected = flows[0];
+    if (!selected) throw new Error('Expected a published Flow');
+    const flow = { flowId: selected.id, body: 'How was your visit?', cta: 'Give feedback' };
+    const sent = await whatsapp.messages.send({ accountId, contactId: 'contact', flow });
+    expect(calls[1]?.body).toMatchObject({ accountId, contactId: 'contact', flow });
+    expect(sent.flowId).toBe(flowId);
+  });
+
   it('adds one idempotencyKey to a WhatsApp send and keeps it across retries', async () => {
     const { fetch, calls } = mockFetch(json(503, {}, { 'retry-after': '0' }), json(201, { id: 'm1' }));
     await client(fetch).whatsapp.messages.send({ accountId: 'acc', to: '919800000000', text: { body: 'Hi' } } as never);
