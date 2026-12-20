@@ -23,7 +23,7 @@ dependencies {
     api("org.openapitools:jackson-databind-nullable:0.2.6")
     compileOnly("javax.annotation:javax.annotation-api:1.3.2") // @Generated on the models, source-retention only
     compileOnly("com.google.code.findbugs:jsr305:3.0.2") // @Nullable/@Nonnull on the models, not needed at runtime
-    testImplementation(platform("org.junit:junit-bom:5.12.2"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
