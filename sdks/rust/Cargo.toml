@@ -29,7 +29,7 @@ serde_with = { version = "3", default-features = false, features = ["macros"] }
 uuid = { version = "1", features = ["serde", "v4"] }
 thiserror = "2"
 hmac = "0.12"
-sha2 = "0.10"
+sha2 = "0.11"
 hex = "0.4"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 fastrand = "2"
