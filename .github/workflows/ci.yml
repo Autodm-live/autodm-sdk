@@ -240,7 +240,7 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
-      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         if: matrix.toolchain == 'stable'
         with:
           tool: cargo-llvm-cov
@@ -305,7 +305,7 @@ jobs:
           fi
       - name: Breaking changes in the spec
         if: steps.base.outputs.spec_changed == 'true'
-        uses: oasdiff/oasdiff-action/breaking@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
+        uses: oasdiff/oasdiff-action/breaking@df67b70d103a126bd04891f9cbe153c9b960fdc6 # v0.2.7
         with:
           base: .ci/base-openapi.json
           revision: spec/openapi.json
@@ -330,7 +330,7 @@ jobs:
         if: needs.changes.outputs.rust == 'true'
         with:
           toolchain: stable
-      - uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
+      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         if: needs.changes.outputs.rust == 'true'
         with:
           tool: cargo-semver-checks
