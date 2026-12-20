@@ -80,7 +80,7 @@ jobs:
 
       - name: Breaking changes
         if: steps.pull.outputs.changed == 'true'
-        uses: oasdiff/oasdiff-action/breaking@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
+        uses: oasdiff/oasdiff-action/breaking@df67b70d103a126bd04891f9cbe153c9b960fdc6 # v0.2.7
         with:
           base: .ci/base-openapi.json
           revision: spec/openapi.json
@@ -90,7 +90,7 @@ jobs:
 
       - name: Changelog
         if: steps.pull.outputs.changed == 'true'
-        uses: oasdiff/oasdiff-action/changelog@4fc02a4f34e165ff69cb89d6f3e3794f6afeeb7a # v0.2.5
+        uses: oasdiff/oasdiff-action/changelog@df67b70d103a126bd04891f9cbe153c9b960fdc6 # v0.2.7
         with:
           base: .ci/base-openapi.json
           revision: spec/openapi.json
@@ -141,7 +141,7 @@ jobs:
       - name: Open the PR
         id: pr
         if: steps.pull.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ steps.app.outputs.token }}
           branch: bot/spec-sync
