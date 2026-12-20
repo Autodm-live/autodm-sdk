@@ -85,6 +85,7 @@ func NewClient(opts ...Option) (*Client, error) {
 	c.WhatsApp = &WhatsAppService{
 		Accounts:  &WhatsAppAccountsService{client: c},
 		Templates: &WhatsAppTemplatesService{client: c},
+		Flows:     &WhatsAppFlowsService{client: c},
 		Contacts:  &WhatsAppContactsService{client: c},
 		Messages:  &WhatsAppMessagesService{client: c},
 	}

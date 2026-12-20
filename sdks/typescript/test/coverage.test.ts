@@ -22,6 +22,7 @@ describe('spec coverage', () => {
       json(200, {
         accounts: [],
         templates: [],
+        flows: [],
         automations: [],
         contacts: [],
         messages: [],
@@ -42,6 +43,7 @@ describe('spec coverage', () => {
     await sdk.templates.retrieve(id);
     await sdk.whatsapp.accounts.list();
     await sdk.whatsapp.templates.list({ accountId: 'a' });
+    await sdk.whatsapp.flows.list({ accountId: 'a' });
     await sdk.whatsapp.contacts.list({ accountId: 'a' });
     await sdk.whatsapp.contacts.create({} as never);
     await sdk.whatsapp.contacts.retrieve(id);

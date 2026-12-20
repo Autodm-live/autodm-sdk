@@ -232,6 +232,26 @@ export type paths = {
         patch: operations["updateWhatsAppContact"];
         trace?: never;
     };
+    "/whatsapp/flows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List published WhatsApp Flows
+         * @description Lists the published native Flows for a connected number. Use the returned string id as flow.flowId when sending. Manage drafts and previews in the dashboard.
+         */
+        get: operations["listWhatsAppFlows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/whatsapp/messages": {
         parameters: {
             query?: never;
@@ -247,7 +267,7 @@ export type paths = {
         put?: never;
         /**
          * Send a WhatsApp message
-         * @description Sends one message and returns it with status ACCEPTED (WhatsApp took it). Status updates arrive with GET /whatsapp/messages/{id} and the whatsapp.message.status webhook. A template can be sent at any time. A marketing template needs the contact's recorded marketing consent, and is refused for people who opted out. A new phone number gets a contact. text and products can only be sent within 24 hours of the person's last message. Send idempotencyKey (up to 200 characters) to retry safely: the same key returns the first result and never sends twice. The same key with a different body is refused. Error codes in "error": WHATSAPP_NOT_CONNECTED, CONTACT_NOT_FOUND, NO_MARKETING_CONSENT, MARKETING_OPTED_OUT, REPLY_WINDOW_CLOSED, TEMPLATE_NOT_SENDABLE, INVALID_MESSAGE, IDEMPOTENCY_KEY_REUSED, SEND_IN_PROGRESS, REJECTED_BY_WHATSAPP, TRIAL_LIMIT.
+         * @description Sends one message and returns it with status ACCEPTED (WhatsApp took it). Status updates arrive with GET /whatsapp/messages/{id} and the whatsapp.message.status webhook. A template can be sent at any time. A marketing template needs the contact's recorded marketing consent, and is refused for people who opted out. A new phone number gets a contact. Text, products and published Flows can only be sent within 24 hours of the person's last message. For a Flow, send flow.flowId from GET /whatsapp/flows, flow.body and flow.cta. AutoDM supplies the Flow token and launch data. Send idempotencyKey (up to 200 characters) to retry safely: the same key returns the first result and never sends twice. The same key with a different body is refused. Error codes in "error": WHATSAPP_NOT_CONNECTED, CONTACT_NOT_FOUND, NO_MARKETING_CONSENT, MARKETING_OPTED_OUT, REPLY_WINDOW_CLOSED, TEMPLATE_NOT_SENDABLE, INVALID_MESSAGE, IDEMPOTENCY_KEY_REUSED, SEND_IN_PROGRESS, REJECTED_BY_WHATSAPP, TRIAL_LIMIT.
          */
         post: operations["sendWhatsAppMessage"];
         delete?: never;
@@ -623,10 +643,17 @@ export type components = {
             /** @enum {string} */
             responseType?: "DM_ONLY" | "COMMENT_ONLY" | "BOTH";
             specificMediaId?: string;
+            /**
+             * @description Use DISABLED to create a paused automation.
+             * @enum {string}
+             */
+            status?: "ACTIVE" | "DISABLED";
             /** Format: uuid */
             telegramBotId?: string;
             /** Format: uuid */
             threadsAccountId?: string;
+            /** Format: uuid */
+            tiktokAccountId?: string;
             /** @enum {string} */
             triggerType?: "COMMENT" | "DIRECT_MESSAGE" | "STORY_REPLY" | "STORY_MENTION" | "START_LINK" | "MENTION" | "REACTION" | "NEW_MEMBER" | "SLASH_COMMAND" | "SERVER_BOOST" | "MEMBER_LEAVE";
             /** Format: uuid */
@@ -1206,6 +1233,19 @@ export type components = {
             name?: string | null;
             tags?: string[];
         };
+        WhatsAppFlow: {
+            categories: string[];
+            /** @description Meta Flow ID. Keep it as a string. */
+            id: string;
+            name: string;
+        };
+        WhatsAppFlowMessage: {
+            body: string;
+            /** @description Button label without emojis or line breaks. */
+            cta: string;
+            /** @description Published Flow ID from GET /whatsapp/flows for this number. */
+            flowId: string;
+        };
         WhatsAppMessage: {
             /** Format: uuid */
             accountId?: string;
@@ -1221,6 +1261,8 @@ export type components = {
             } | null;
             /** Format: date-time */
             failedAt?: string | null;
+            /** @description Meta Flow ID for Flow sends. */
+            flowId?: string | null;
             /** Format: uuid */
             id?: string;
             idempotencyKey?: string | null;
@@ -1236,14 +1278,15 @@ export type components = {
             templateId?: string | null;
             to?: string;
             /** @enum {string} */
-            type?: "template" | "text" | "products";
+            type?: "template" | "text" | "products" | "flow";
         };
-        /** @description Send one of template, text or products, to a phone number (to) or an existing contact (contactId). */
+        /** @description Send one of template, text, products or flow, to a phone number (to) or an existing contact (contactId). */
         WhatsAppMessageSend: {
             /** Format: uuid */
             accountId: string;
             /** Format: uuid */
             contactId?: string;
+            flow?: components["schemas"]["WhatsAppFlowMessage"];
             idempotencyKey?: string;
             products?: components["schemas"]["WhatsAppProducts"];
             template?: {
@@ -1262,7 +1305,7 @@ export type components = {
              * @description Optional: taken from the field you send.
              * @enum {string}
              */
-            type?: "template" | "text" | "products";
+            type?: "template" | "text" | "products" | "flow";
         };
         WhatsAppMessageStatusData: {
             /** Format: uuid */
@@ -2631,6 +2674,91 @@ export interface operations {
             };
         };
     };
+    listWhatsAppFlows: {
+        parameters: {
+            query: {
+                /** @description The WhatsApp number, from GET /whatsapp/accounts. */
+                accountId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published Flows */
+            200: {
+                headers: {
+                    "RateLimit-Limit": components["headers"]["RateLimitLimit"];
+                    "RateLimit-Policy": components["headers"]["RateLimitPolicy"];
+                    "RateLimit-Remaining": components["headers"]["RateLimitRemaining"];
+                    "RateLimit-Reset": components["headers"]["RateLimitReset"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        flows: components["schemas"]["WhatsAppFlow"][];
+                    };
+                };
+            };
+            /** @description The request is invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The API key is missing, invalid, or revoked. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The key is read-only, the client IP is not allowlisted, or the plan does not include WhatsApp. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Connected WhatsApp number not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The key exceeded its requests for this minute. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The public API or WhatsApp is turned off for this account, or request limiting is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     listWhatsAppMessages: {
         parameters: {
             query?: {
@@ -2770,7 +2898,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The number, contact or template was not found. */
+            /** @description The number, contact, Flow or template was not found. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -2788,7 +2916,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The message cannot be sent: no marketing consent, opted out, the 24 hour window is closed, the template is not sendable, or WhatsApp refused it (details.message holds the stored message). */
+            /** @description The message cannot be sent: no marketing consent, opted out, the 24 hour window is closed, the template or Flow is not sendable, or WhatsApp refused it (details.message holds the stored message). */
             422: {
                 headers: {
                     [name: string]: unknown;

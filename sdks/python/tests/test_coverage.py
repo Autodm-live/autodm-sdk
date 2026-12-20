@@ -16,6 +16,7 @@ ANY_SHAPE = {
     "format": "TEXT",
     "accounts": [],
     "templates": [],
+    "flows": [],
     "automations": [],
     "contacts": [],
     "messages": [],
@@ -55,6 +56,7 @@ def test_every_spec_operation_has_a_method_and_nothing_else() -> None:
         sdk.templates.retrieve(i)
         sdk.whatsapp.accounts.list()
         sdk.whatsapp.templates.list(account_id="a")
+        sdk.whatsapp.flows.list(account_id="a")
         sdk.whatsapp.contacts.list(account_id="a")
         sdk.whatsapp.contacts.create({})
         sdk.whatsapp.contacts.retrieve(i)

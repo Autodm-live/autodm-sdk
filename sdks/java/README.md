@@ -16,6 +16,8 @@ Published to GitHub Packages, with the jars also on each GitHub Release; see
 Create an API key in AutoDM **Developer settings**. Read keys can call GET endpoints; write keys can also create,
 update and send.
 
+List published WhatsApp Flows with either key. To send, use a write key and a recipient who messaged you within the last 24 hours. Keep the Flow ID as a string and reuse the request ID on retries.
+
 ```java
 AutoDM autodm = AutoDM.builder().build(); // reads AUTODM_API_KEY
 
@@ -23,10 +25,14 @@ for (Automation automation : autodm.automations().listAll(ListParams.defaults())
     System.out.println(automation.getName() + " " + automation.getSentCount());
 }
 
+WhatsAppFlow flow = autodm.whatsapp().flows(accountId.toString()).stream()
+        .filter(item -> item.getId().equals(selectedFlowId))
+        .findFirst().orElseThrow();
 WhatsAppMessage message = autodm.whatsapp().messages().send(new WhatsAppMessageSend()
         .accountId(accountId)
-        .to("15551234567")
-        .idempotencyKey("order-1042-shipped"));
+        .contactId(contactId)
+        .flow(new WhatsAppFlowMessage().flowId(flow.getId()).body("How was your visit?").cta("Give feedback"))
+        .idempotencyKey(requestId));
 ```
 
 `send` sets a random idempotency key when you leave it empty, and every retry reuses it, so a message is never sent

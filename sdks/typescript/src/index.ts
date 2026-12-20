@@ -25,6 +25,7 @@ export type {
   WhatsApp,
   WhatsAppAccounts,
   WhatsAppContacts,
+  WhatsAppFlows,
   WhatsAppMessages,
   WhatsAppTemplates,
 } from './resources/whatsapp';

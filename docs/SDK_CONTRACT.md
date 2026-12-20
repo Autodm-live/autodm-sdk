@@ -33,12 +33,18 @@ automations.pause(id)                 automations.resume(id)     automations.sta
 templates.list / listAll / create / retrieve
 whatsapp.accounts.list()                          -> list of WhatsAppAccount (unwrapped)
 whatsapp.templates.list(accountId)                -> list of WhatsAppTemplate (unwrapped)
+whatsapp.flows.list(accountId)                    -> list of WhatsAppFlow (unwrapped)
 whatsapp.contacts.list / listAll / create / retrieve / update / delete
 whatsapp.messages.send / list / listAll / retrieve
 ```
 
 Every SDK has a coverage test that checks this list against `spec/openapi.json`, so a new operation in the spec fails
 CI until each SDK adds it.
+
+A Flow list contains only published native Flows for that number. Send one with
+`whatsapp.messages.send`, passing `flow: { flowId, body, cta }` and exactly one recipient.
+Flow IDs are strings. Messages return `type: "flow"` and `flowId`. The API owns the launch token.
+Only the dashboard can create, preview, edit or publish Flows and register keys.
 
 ## Retries
 
