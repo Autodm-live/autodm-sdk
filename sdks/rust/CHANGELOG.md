@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/Autodm-live/autodm-sdk/compare/rust-v0.2.0...rust-v0.3.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* **spec:** Handle flow in exhaustive message type switches. Rust callers using full struct literals must initialize new optional fields or use ..Default::default().
+
+### Features
+
+* **spec:** list and send published WhatsApp Flows in all six SDKs ([#35](https://github.com/Autodm-live/autodm-sdk/issues/35)) ([48f97cf](https://github.com/Autodm-live/autodm-sdk/commit/48f97cf60afe8c38f83dce51b0be12987fc61ff3))
+
 ## [0.2.0](https://github.com/Autodm-live/autodm-sdk/compare/rust-v0.1.0...rust-v0.2.0) (2026-12-13)
 
 
