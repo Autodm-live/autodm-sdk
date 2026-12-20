@@ -20,7 +20,7 @@ repositories { mavenCentral() }
 dependencies {
     api("com.fasterxml.jackson.core:jackson-databind:2.18.4")
     api("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.4")
-    api("org.openapitools:jackson-databind-nullable:0.2.6")
+    api("org.openapitools:jackson-databind-nullable:0.2.13")
     compileOnly("javax.annotation:javax.annotation-api:1.3.2") // @Generated on the models, source-retention only
     compileOnly("com.google.code.findbugs:jsr305:3.0.2") // @Nullable/@Nonnull on the models, not needed at runtime
     testImplementation(platform("org.junit:junit-bom:5.12.2"))
