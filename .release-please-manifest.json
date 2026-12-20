@@ -4,5 +4,5 @@
   "sdks/go": "0.2.0",
   "sdks/php": "0.3.0",
   "sdks/rust": "0.2.0",
-  "sdks/java": "0.2.0"
+  "sdks/java": "0.3.0"
 }
