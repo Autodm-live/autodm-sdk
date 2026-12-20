@@ -180,6 +180,24 @@ func (e AutomationCreateResponseType) Valid() bool {
 	}
 }
 
+// Defines values for AutomationCreateStatus.
+const (
+	AutomationCreateStatusACTIVE   AutomationCreateStatus = "ACTIVE"
+	AutomationCreateStatusDISABLED AutomationCreateStatus = "DISABLED"
+)
+
+// Valid indicates whether the value is a known member of the AutomationCreateStatus enum.
+func (e AutomationCreateStatus) Valid() bool {
+	switch e {
+	case AutomationCreateStatusACTIVE:
+		return true
+	case AutomationCreateStatusDISABLED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AutomationCreateTriggerType.
 const (
 	AutomationCreateTriggerTypeCOMMENT       AutomationCreateTriggerType = "COMMENT"
@@ -1290,10 +1308,14 @@ type AutomationCreate struct {
 	Platform               *AutomationCreatePlatform        `json:"platform,omitempty"`
 	ResponseType           *AutomationCreateResponseType    `json:"responseType,omitempty"`
 	SpecificMediaID        *string                          `json:"specificMediaId,omitempty"`
-	TelegramBotID          *openapi_types.UUID              `json:"telegramBotId,omitempty"`
-	ThreadsAccountID       *openapi_types.UUID              `json:"threadsAccountId,omitempty"`
-	TriggerType            *AutomationCreateTriggerType     `json:"triggerType,omitempty"`
-	XAccountID             *openapi_types.UUID              `json:"xAccountId,omitempty"`
+
+	// Status Use DISABLED to create a paused automation.
+	Status           *AutomationCreateStatus      `json:"status,omitempty"`
+	TelegramBotID    *openapi_types.UUID          `json:"telegramBotId,omitempty"`
+	ThreadsAccountID *openapi_types.UUID          `json:"threadsAccountId,omitempty"`
+	TiktokAccountID  *openapi_types.UUID          `json:"tiktokAccountId,omitempty"`
+	TriggerType      *AutomationCreateTriggerType `json:"triggerType,omitempty"`
+	XAccountID       *openapi_types.UUID          `json:"xAccountId,omitempty"`
 }
 
 // AutomationCreateMatchType defines model for AutomationCreate.MatchType.
@@ -1307,6 +1329,9 @@ type AutomationCreatePlatform string
 
 // AutomationCreateResponseType defines model for AutomationCreate.ResponseType.
 type AutomationCreateResponseType string
+
+// AutomationCreateStatus Use DISABLED to create a paused automation.
+type AutomationCreateStatus string
 
 // AutomationCreateTriggerType defines model for AutomationCreate.TriggerType.
 type AutomationCreateTriggerType string

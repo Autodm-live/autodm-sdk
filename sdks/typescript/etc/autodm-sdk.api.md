@@ -159,8 +159,10 @@ export type components = {
             platform?: "INSTAGRAM" | "FACEBOOK" | "TELEGRAM" | "THREADS" | "X" | "TIKTOK" | "DISCORD";
             responseType?: "DM_ONLY" | "COMMENT_ONLY" | "BOTH";
             specificMediaId?: string;
+            status?: "ACTIVE" | "DISABLED";
             telegramBotId?: string;
             threadsAccountId?: string;
+            tiktokAccountId?: string;
             triggerType?: "COMMENT" | "DIRECT_MESSAGE" | "STORY_REPLY" | "STORY_MENTION" | "START_LINK" | "MENTION" | "REACTION" | "NEW_MEMBER" | "SLASH_COMMAND" | "SERVER_BOOST" | "MEMBER_LEAVE";
             xAccountId?: string;
         };

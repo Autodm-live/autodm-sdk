@@ -623,10 +623,17 @@ export type components = {
             /** @enum {string} */
             responseType?: "DM_ONLY" | "COMMENT_ONLY" | "BOTH";
             specificMediaId?: string;
+            /**
+             * @description Use DISABLED to create a paused automation.
+             * @enum {string}
+             */
+            status?: "ACTIVE" | "DISABLED";
             /** Format: uuid */
             telegramBotId?: string;
             /** Format: uuid */
             threadsAccountId?: string;
+            /** Format: uuid */
+            tiktokAccountId?: string;
             /** @enum {string} */
             triggerType?: "COMMENT" | "DIRECT_MESSAGE" | "STORY_REPLY" | "STORY_MENTION" | "START_LINK" | "MENTION" | "REACTION" | "NEW_MEMBER" | "SLASH_COMMAND" | "SERVER_BOOST" | "MEMBER_LEAVE";
             /** Format: uuid */

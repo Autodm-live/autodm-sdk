@@ -37,6 +37,8 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
   AutomationCreate.JSON_PROPERTY_TELEGRAM_BOT_ID,
   AutomationCreate.JSON_PROPERTY_THREADS_ACCOUNT_ID,
   AutomationCreate.JSON_PROPERTY_X_ACCOUNT_ID,
+  AutomationCreate.JSON_PROPERTY_TIKTOK_ACCOUNT_ID,
+  AutomationCreate.JSON_PROPERTY_STATUS,
   AutomationCreate.JSON_PROPERTY_DISCORD_BOT_ID,
   AutomationCreate.JSON_PROPERTY_CHANNEL_ID,
   AutomationCreate.JSON_PROPERTY_TRIGGER_TYPE,
@@ -124,6 +126,49 @@ public class AutomationCreate {
   public static final String JSON_PROPERTY_X_ACCOUNT_ID = "xAccountId";
   @javax.annotation.Nullable
   private UUID xAccountId;
+
+  public static final String JSON_PROPERTY_TIKTOK_ACCOUNT_ID = "tiktokAccountId";
+  @javax.annotation.Nullable
+  private UUID tiktokAccountId;
+
+  /**
+   * Use DISABLED to create a paused automation.
+   */
+  public enum StatusEnum {
+    ACTIVE(String.valueOf("ACTIVE")),
+    
+    DISABLED(String.valueOf("DISABLED"));
+
+    private String value;
+
+    StatusEnum(String value) {
+      this.value = value;
+    }
+
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    @JsonCreator
+    public static StatusEnum fromValue(String value) {
+      for (StatusEnum b : StatusEnum.values()) {
+        if (b.value.equals(value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "'");
+    }
+  }
+
+  public static final String JSON_PROPERTY_STATUS = "status";
+  @javax.annotation.Nullable
+  private StatusEnum status;
 
   public static final String JSON_PROPERTY_DISCORD_BOT_ID = "discordBotId";
   @javax.annotation.Nullable
@@ -504,6 +549,54 @@ public class AutomationCreate {
   }
 
 
+  public AutomationCreate tiktokAccountId(@javax.annotation.Nullable UUID tiktokAccountId) {
+    this.tiktokAccountId = tiktokAccountId;
+    return this;
+  }
+
+  /**
+   * Get tiktokAccountId
+   * @return tiktokAccountId
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_TIKTOK_ACCOUNT_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public UUID getTiktokAccountId() {
+    return tiktokAccountId;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_TIKTOK_ACCOUNT_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setTiktokAccountId(@javax.annotation.Nullable UUID tiktokAccountId) {
+    this.tiktokAccountId = tiktokAccountId;
+  }
+
+
+  public AutomationCreate status(@javax.annotation.Nullable StatusEnum status) {
+    this.status = status;
+    return this;
+  }
+
+  /**
+   * Use DISABLED to create a paused automation.
+   * @return status
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_STATUS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public StatusEnum getStatus() {
+    return status;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_STATUS)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setStatus(@javax.annotation.Nullable StatusEnum status) {
+    this.status = status;
+  }
+
+
   public AutomationCreate discordBotId(@javax.annotation.Nullable UUID discordBotId) {
     this.discordBotId = discordBotId;
     return this;
@@ -811,6 +904,8 @@ public class AutomationCreate {
         Objects.equals(this.telegramBotId, automationCreate.telegramBotId) &&
         Objects.equals(this.threadsAccountId, automationCreate.threadsAccountId) &&
         Objects.equals(this.xAccountId, automationCreate.xAccountId) &&
+        Objects.equals(this.tiktokAccountId, automationCreate.tiktokAccountId) &&
+        Objects.equals(this.status, automationCreate.status) &&
         Objects.equals(this.discordBotId, automationCreate.discordBotId) &&
         Objects.equals(this.channelId, automationCreate.channelId) &&
         Objects.equals(this.triggerType, automationCreate.triggerType) &&
@@ -827,7 +922,7 @@ public class AutomationCreate {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, platform, instagramAccountId, facebookPageId, telegramBotId, threadsAccountId, xAccountId, discordBotId, channelId, triggerType, keyword, matchType, mediaTargetType, specificMediaId, responseType, message, commentReplyText, dmTemplateId, commentReplyTemplateId);
+    return Objects.hash(name, platform, instagramAccountId, facebookPageId, telegramBotId, threadsAccountId, xAccountId, tiktokAccountId, status, discordBotId, channelId, triggerType, keyword, matchType, mediaTargetType, specificMediaId, responseType, message, commentReplyText, dmTemplateId, commentReplyTemplateId);
   }
 
   @Override
@@ -841,6 +936,8 @@ public class AutomationCreate {
     sb.append("    telegramBotId: ").append(toIndentedString(telegramBotId)).append("\n");
     sb.append("    threadsAccountId: ").append(toIndentedString(threadsAccountId)).append("\n");
     sb.append("    xAccountId: ").append(toIndentedString(xAccountId)).append("\n");
+    sb.append("    tiktokAccountId: ").append(toIndentedString(tiktokAccountId)).append("\n");
+    sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("    discordBotId: ").append(toIndentedString(discordBotId)).append("\n");
     sb.append("    channelId: ").append(toIndentedString(channelId)).append("\n");
     sb.append("    triggerType: ").append(toIndentedString(triggerType)).append("\n");

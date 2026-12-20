@@ -27,6 +27,11 @@ pub struct AutomationCreate {
     pub threads_account_id: Option<uuid::Uuid>,
     #[serde(rename = "xAccountId", skip_serializing_if = "Option::is_none")]
     pub x_account_id: Option<uuid::Uuid>,
+    #[serde(rename = "tiktokAccountId", skip_serializing_if = "Option::is_none")]
+    pub tiktok_account_id: Option<uuid::Uuid>,
+    /// Use DISABLED to create a paused automation.
+    #[serde(rename = "status", skip_serializing_if = "Option::is_none")]
+    pub status: Option<Status>,
     #[serde(rename = "discordBotId", skip_serializing_if = "Option::is_none")]
     pub discord_bot_id: Option<uuid::Uuid>,
     #[serde(rename = "channelId", skip_serializing_if = "Option::is_none")]
@@ -66,6 +71,8 @@ impl AutomationCreate {
             telegram_bot_id: None,
             threads_account_id: None,
             x_account_id: None,
+            tiktok_account_id: None,
+            status: None,
             discord_bot_id: None,
             channel_id: None,
             trigger_type: None,
@@ -103,6 +110,20 @@ pub enum Platform {
 impl Default for Platform {
     fn default() -> Platform {
         Self::Instagram
+    }
+}
+/// Use DISABLED to create a paused automation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Status {
+    #[serde(rename = "ACTIVE")]
+    Active,
+    #[serde(rename = "DISABLED")]
+    Disabled,
+}
+
+impl Default for Status {
+    fn default() -> Status {
+        Self::Active
     }
 }
 ///

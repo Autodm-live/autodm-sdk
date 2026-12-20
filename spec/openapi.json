@@ -2655,6 +2655,18 @@
             "type": "string",
             "format": "uuid"
           },
+          "tiktokAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "DISABLED"
+            ],
+            "description": "Use DISABLED to create a paused automation."
+          },
           "discordBotId": {
             "type": "string",
             "format": "uuid"

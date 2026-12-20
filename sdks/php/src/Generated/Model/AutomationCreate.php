@@ -64,6 +64,8 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
         'telegramBotId' => 'string',
         'threadsAccountId' => 'string',
         'xAccountId' => 'string',
+        'tiktokAccountId' => 'string',
+        'status' => 'string',
         'discordBotId' => 'string',
         'channelId' => 'string',
         'triggerType' => 'string',
@@ -93,6 +95,8 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
         'telegramBotId' => 'uuid',
         'threadsAccountId' => 'uuid',
         'xAccountId' => 'uuid',
+        'tiktokAccountId' => 'uuid',
+        'status' => null,
         'discordBotId' => 'uuid',
         'channelId' => 'uuid',
         'triggerType' => null,
@@ -120,6 +124,8 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
         'telegramBotId' => false,
         'threadsAccountId' => false,
         'xAccountId' => false,
+        'tiktokAccountId' => false,
+        'status' => false,
         'discordBotId' => false,
         'channelId' => false,
         'triggerType' => false,
@@ -227,6 +233,8 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
         'telegramBotId' => 'telegramBotId',
         'threadsAccountId' => 'threadsAccountId',
         'xAccountId' => 'xAccountId',
+        'tiktokAccountId' => 'tiktokAccountId',
+        'status' => 'status',
         'discordBotId' => 'discordBotId',
         'channelId' => 'channelId',
         'triggerType' => 'triggerType',
@@ -254,6 +262,8 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
         'telegramBotId' => 'setTelegramBotId',
         'threadsAccountId' => 'setThreadsAccountId',
         'xAccountId' => 'setXAccountId',
+        'tiktokAccountId' => 'setTiktokAccountId',
+        'status' => 'setStatus',
         'discordBotId' => 'setDiscordBotId',
         'channelId' => 'setChannelId',
         'triggerType' => 'setTriggerType',
@@ -281,6 +291,8 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
         'telegramBotId' => 'getTelegramBotId',
         'threadsAccountId' => 'getThreadsAccountId',
         'xAccountId' => 'getXAccountId',
+        'tiktokAccountId' => 'getTiktokAccountId',
+        'status' => 'getStatus',
         'discordBotId' => 'getDiscordBotId',
         'channelId' => 'getChannelId',
         'triggerType' => 'getTriggerType',
@@ -343,6 +355,8 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
     public const PLATFORM_X = 'X';
     public const PLATFORM_TIKTOK = 'TIKTOK';
     public const PLATFORM_DISCORD = 'DISCORD';
+    public const STATUS_ACTIVE = 'ACTIVE';
+    public const STATUS_DISABLED = 'DISABLED';
     public const TRIGGER_TYPE_COMMENT = 'COMMENT';
     public const TRIGGER_TYPE_DIRECT_MESSAGE = 'DIRECT_MESSAGE';
     public const TRIGGER_TYPE_STORY_REPLY = 'STORY_REPLY';
@@ -377,6 +391,19 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
             self::PLATFORM_X,
             self::PLATFORM_TIKTOK,
             self::PLATFORM_DISCORD,
+        ];
+    }
+
+    /**
+     * Gets allowable values of the enum
+     *
+     * @return string[]
+     */
+    public function getStatusAllowableValues()
+    {
+        return [
+            self::STATUS_ACTIVE,
+            self::STATUS_DISABLED,
         ];
     }
 
@@ -464,6 +491,8 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
         $this->setIfExists('telegramBotId', $data ?? [], null);
         $this->setIfExists('threadsAccountId', $data ?? [], null);
         $this->setIfExists('xAccountId', $data ?? [], null);
+        $this->setIfExists('tiktokAccountId', $data ?? [], null);
+        $this->setIfExists('status', $data ?? [], null);
         $this->setIfExists('discordBotId', $data ?? [], null);
         $this->setIfExists('channelId', $data ?? [], null);
         $this->setIfExists('triggerType', $data ?? [], null);
@@ -517,6 +546,15 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
             $invalidProperties[] = sprintf(
                 "invalid value '%s' for 'platform', must be one of '%s'",
                 $this->container['platform'],
+                implode("', '", $allowedValues)
+            );
+        }
+
+        $allowedValues = $this->getStatusAllowableValues();
+        if (!is_null($this->container['status']) && !in_array($this->container['status'], $allowedValues, true)) {
+            $invalidProperties[] = sprintf(
+                "invalid value '%s' for 'status', must be one of '%s'",
+                $this->container['status'],
                 implode("', '", $allowedValues)
             );
         }
@@ -783,6 +821,70 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
             throw new \InvalidArgumentException('non-nullable xAccountId cannot be null');
         }
         $this->container['xAccountId'] = $xAccountId;
+
+        return $this;
+    }
+
+    /**
+     * Gets tiktokAccountId
+     *
+     * @return string|null
+     */
+    public function getTiktokAccountId()
+    {
+        return $this->container['tiktokAccountId'];
+    }
+
+    /**
+     * Sets tiktokAccountId
+     *
+     * @param string|null $tiktokAccountId tiktokAccountId
+     *
+     * @return self
+     */
+    public function setTiktokAccountId($tiktokAccountId)
+    {
+        if (is_null($tiktokAccountId)) {
+            throw new \InvalidArgumentException('non-nullable tiktokAccountId cannot be null');
+        }
+        $this->container['tiktokAccountId'] = $tiktokAccountId;
+
+        return $this;
+    }
+
+    /**
+     * Gets status
+     *
+     * @return string|null
+     */
+    public function getStatus()
+    {
+        return $this->container['status'];
+    }
+
+    /**
+     * Sets status
+     *
+     * @param string|null $status Use DISABLED to create a paused automation.
+     *
+     * @return self
+     */
+    public function setStatus($status)
+    {
+        if (is_null($status)) {
+            throw new \InvalidArgumentException('non-nullable status cannot be null');
+        }
+        $allowedValues = $this->getStatusAllowableValues();
+        if (!in_array($status, $allowedValues, true)) {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    "Invalid value '%s' for 'status', must be one of '%s'",
+                    $status,
+                    implode("', '", $allowedValues)
+                )
+            );
+        }
+        $this->container['status'] = $status;
 
         return $this;
     }

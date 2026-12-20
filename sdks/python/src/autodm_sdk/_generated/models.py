@@ -102,6 +102,10 @@ class AutomationCreate(BaseModel):
     telegramBotId: UUID | None = None
     threadsAccountId: UUID | None = None
     xAccountId: UUID | None = None
+    tiktokAccountId: UUID | None = None
+    status: Annotated[
+        Literal["ACTIVE", "DISABLED"] | None, Field(description="Use DISABLED to create a paused automation.")
+    ] = None
     discordBotId: UUID | None = None
     channelId: UUID | None = None
     triggerType: (
