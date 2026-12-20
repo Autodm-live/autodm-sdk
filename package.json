@@ -16,6 +16,6 @@
     "test:scripts": "node --test \"scripts/*.test.mjs\""
   },
   "devDependencies": {
-    "@redocly/cli": "2.84.0"
+    "@redocly/cli": "2.87.0"
   }
 }
