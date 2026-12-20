@@ -102,6 +102,10 @@ class AutomationCreate(BaseModel):
     telegramBotId: UUID | None = None
     threadsAccountId: UUID | None = None
     xAccountId: UUID | None = None
+    tiktokAccountId: UUID | None = None
+    status: Annotated[
+        Literal["ACTIVE", "DISABLED"] | None, Field(description="Use DISABLED to create a paused automation.")
+    ] = None
     discordBotId: UUID | None = None
     channelId: UUID | None = None
     triggerType: (
@@ -356,6 +360,26 @@ class WhatsAppProducts(BaseModel):
     sections: Annotated[list[Section] | None, Field(max_length=10)] = None
 
 
+class WhatsAppFlow(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    id: Annotated[str, Field(description="Meta Flow ID. Keep it as a string.")]
+    name: str
+    categories: list[str]
+
+
+class WhatsAppFlowMessage(BaseModel):
+    model_config = ConfigDict(
+        extra="allow",
+    )
+    flowId: Annotated[
+        str, Field(description="Published Flow ID from GET /whatsapp/flows for this number.", pattern="^[0-9]{1,32}$")
+    ]
+    body: Annotated[str, Field(max_length=1024, min_length=1)]
+    cta: Annotated[str, Field(description="Button label without emojis or line breaks.", max_length=20, min_length=1)]
+
+
 class Value(RootModel[str]):
     root: Annotated[str, Field(max_length=1024)]
 
@@ -379,7 +403,7 @@ class Template1(BaseModel):
 
 class WhatsAppMessageSend(BaseModel):
     """
-    Send one of template, text or products, to a phone number (to) or an existing contact (contactId).
+    Send one of template, text, products or flow, to a phone number (to) or an existing contact (contactId).
     """
 
     model_config = ConfigDict(
@@ -389,11 +413,13 @@ class WhatsAppMessageSend(BaseModel):
     to: Annotated[str | None, Field(description="Phone number with the country code.")] = None
     contactId: UUID | None = None
     type: Annotated[
-        Literal["template", "text", "products"] | None, Field(description="Optional: taken from the field you send.")
+        Literal["template", "text", "products", "flow"] | None,
+        Field(description="Optional: taken from the field you send."),
     ] = None
     template: Template1 | None = None
     text: Annotated[str | None, Field(max_length=4096)] = None
     products: WhatsAppProducts | None = None
+    flow: WhatsAppFlowMessage | None = None
     idempotencyKey: Annotated[str | None, Field(max_length=200)] = None
 
 
@@ -413,8 +439,9 @@ class WhatsAppMessage(BaseModel):
     accountId: UUID | None = None
     contactId: UUID | None = None
     to: str | None = None
-    type: Literal["template", "text", "products"] | None = None
+    type: Literal["template", "text", "products", "flow"] | None = None
     templateId: UUID | None = None
+    flowId: Annotated[str | None, Field(description="Meta Flow ID for Flow sends.")] = None
     status: Literal["PENDING", "ACCEPTED", "SENT", "DELIVERED", "READ", "FAILED"] | None = None
     messageId: Annotated[str | None, Field(description="The WhatsApp message id (wamid), also sent in webhooks.")] = (
         None

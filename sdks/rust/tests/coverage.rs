@@ -19,6 +19,7 @@ impl Respond for Generic {
             "/whatsapp/messages",
             "/whatsapp/accounts",
             "/whatsapp/templates",
+            "/whatsapp/flows",
             "/templates",
             "/automations",
         ]
@@ -83,6 +84,7 @@ async fn every_operation_in_the_spec_has_a_method() {
     c.templates().retrieve(id).await.unwrap();
     c.whatsapp().accounts().await.unwrap();
     c.whatsapp().templates("a").await.unwrap();
+    c.whatsapp().flows("a").await.unwrap();
     c.whatsapp()
         .contacts()
         .list(&ContactListParams {

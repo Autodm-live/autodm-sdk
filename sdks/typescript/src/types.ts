@@ -16,6 +16,8 @@ export type TemplateCreateParams = Schemas['TemplateCreate'];
 
 export type WhatsAppAccount = Schemas['WhatsAppAccount'];
 export type WhatsAppTemplate = Schemas['WhatsAppTemplate'];
+export type WhatsAppFlow = Schemas['WhatsAppFlow'];
+export type WhatsAppFlowMessage = Schemas['WhatsAppFlowMessage'];
 export type WhatsAppContact = Schemas['WhatsAppContact'];
 export type WhatsAppContactCreateParams = Schemas['WhatsAppContactCreate'];
 export type WhatsAppContactUpdateParams = Schemas['WhatsAppContactUpdate'];
@@ -24,6 +26,7 @@ export type WhatsAppMessageSendParams = Schemas['WhatsAppMessageSend'];
 
 export type PageParams = Query<'listAutomations'>;
 export type WhatsAppTemplateListParams = Query<'listWhatsAppTemplates'>;
+export type WhatsAppFlowListParams = Query<'listWhatsAppFlows'>;
 export type WhatsAppContactListParams = Query<'listWhatsAppContacts'>;
 export type WhatsAppContactPage = operations['listWhatsAppContacts']['responses'][200]['content']['application/json'];
 export type WhatsAppMessageListParams = Query<'listWhatsAppMessages'>;

@@ -15,11 +15,13 @@ TLS uses rustls by default. Use `default-features = false, features = ["native-t
 Create an API key in AutoDM **Developer settings**. Read keys can call GET endpoints; write keys can also create,
 update and send.
 
+List published WhatsApp Flows with either key. To send, use a write key and a recipient who messaged you within the last 24 hours. Keep the Flow ID as a string and reuse the request ID on retries.
+
 ```rust,no_run
-use autodm_sdk::{Client, ListParams, models::WhatsAppMessageSend};
+use autodm_sdk::{Client, ListParams, models::{WhatsAppFlowMessage, WhatsAppMessageSend}};
 use futures_util::StreamExt;
 
-# async fn run(account_id: autodm_sdk::uuid::Uuid) -> Result<(), autodm_sdk::Error> {
+# async fn run(account_id: autodm_sdk::uuid::Uuid, contact_id: autodm_sdk::uuid::Uuid, selected_flow_id: &str, request_id: String) -> Result<(), autodm_sdk::Error> {
 let client = Client::new()?; // reads AUTODM_API_KEY
 
 let mut automations = std::pin::pin!(client.automations().list_all(ListParams::default()));
@@ -28,13 +30,21 @@ while let Some(automation) = automations.next().await {
     println!("{} {}", automation.name, automation.sent_count);
 }
 
+let flows = client.whatsapp().flows(&account_id.to_string()).await?;
+let Some(flow) = flows.into_iter().find(|f| f.id == selected_flow_id) else {
+    eprintln!("Choose a published Flow for this number");
+    return Ok(());
+};
 let message = client
     .whatsapp()
     .messages()
     .send(&WhatsAppMessageSend {
         account_id,
-        to: Some("15551234567".into()),
-        idempotency_key: Some("order-1042-shipped".into()),
+        contact_id: Some(contact_id),
+        flow: Some(WhatsAppFlowMessage::new(
+            flow.id, "How was your visit?".into(), "Give feedback".into(),
+        )),
+        idempotency_key: Some(request_id),
         ..Default::default()
     })
     .await?;

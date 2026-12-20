@@ -33,6 +33,24 @@ echo $message->getStatus();
 Request bodies can be arrays or the generated models in `AutoDM\Generated\Model`. `whatsapp->messages->send` adds an
 `idempotencyKey` when you leave it out, so a retried request never sends twice.
 
+## Send a WhatsApp Flow
+
+List published WhatsApp Flows with either key. To send, use a write key and a recipient who messaged you within the last 24 hours. Keep the Flow ID as a string and reuse the request ID on retries.
+
+```php
+$flows = $autodm->whatsapp->flows->list($accountId);
+$matches = array_filter($flows, fn ($item) => $item->getId() === $selectedFlowId);
+if (!$matches) {
+    throw new InvalidArgumentException('Choose a published Flow for this number.');
+}
+$message = $autodm->whatsapp->messages->send([
+    'accountId' => $accountId,
+    'contactId' => $contactId,
+    'flow' => ['flowId' => reset($matches)->getId(), 'body' => 'How was your visit?', 'cta' => 'Give feedback'],
+    'idempotencyKey' => $requestId,
+]);
+```
+
 ## Webhooks
 
 Pass the raw body, not decoded JSON.

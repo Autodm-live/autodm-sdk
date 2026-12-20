@@ -36,6 +36,25 @@ print(message.status)
 Request bodies can be plain dicts or the generated models in `autodm_sdk.models`. `whatsapp.messages.send` adds an
 `idempotencyKey` when you leave it out, so a retried request never sends twice.
 
+## Send a WhatsApp Flow
+
+List published WhatsApp Flows with either key. To send, use a write key and a recipient who messaged you within the last 24 hours. Keep the Flow ID as a string and reuse the request ID on retries.
+
+```python
+flows = client.whatsapp.flows.list(account_id=account_id)
+flow = next((item for item in flows if item.id == selected_flow_id), None)
+if flow is None:
+    raise ValueError("Choose a published Flow for this number.")
+message = client.whatsapp.messages.send(
+    {
+        "accountId": account_id,
+        "contactId": contact_id,
+        "flow": {"flowId": flow.id, "body": "How was your visit?", "cta": "Give feedback"},
+        "idempotencyKey": request_id,
+    }
+)
+```
+
 ## Webhooks
 
 Pass the raw body, not parsed JSON.

@@ -15,9 +15,25 @@ All six install straight from GitHub; see [docs/INSTALL.md](docs/INSTALL.md).
 
 ## What every SDK does
 
-- Typed client for automations, templates, and WhatsApp accounts, templates, contacts and messages.
+- Typed client for automations, templates, and WhatsApp accounts, templates, published Flows, contacts and messages.
 - API keys from `AUTODM_API_KEY`, automatic retries with backoff, typed errors, auto-pagination.
 - `webhooks.verify()` checks the `AutoDM-Signature` header and returns a typed event for all 16 event types.
+
+## Native WhatsApp Flows
+
+Use the connected number's account ID to list published Flows. Keep the selected Flow ID as a string.
+
+| Language | List published Flows |
+| --- | --- |
+| TypeScript | `await client.whatsapp.flows.list({ accountId })` |
+| Python | `client.whatsapp.flows.list(account_id=account_id)` |
+| Go | `client.WhatsApp.Flows.List(ctx, accountID)` |
+| PHP | `$client->whatsapp->flows->list($accountId)` |
+| Rust | `client.whatsapp().flows(account_id).await?` |
+| Java | `client.whatsapp().flows(accountId)` |
+
+Send through the existing WhatsApp messages resource with a write key and an open 24-hour reply window.
+See the [Flow send example](sdks/typescript/README.md#send-a-whatsapp-flow) for the request fields.
 
 ## Repository
 

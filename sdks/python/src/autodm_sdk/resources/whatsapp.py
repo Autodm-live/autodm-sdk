@@ -9,6 +9,7 @@ from .._generated.models import (
     WhatsAppContact,
     WhatsAppContactCreate,
     WhatsAppContactUpdate,
+    WhatsAppFlow,
     WhatsAppMessage,
     WhatsAppMessageSend,
     WhatsAppTemplate,
@@ -40,6 +41,19 @@ class WhatsAppTemplates:
             request_options,
         )
         return [parse(WhatsAppTemplate, item) for item in data["templates"]]
+
+
+class WhatsAppFlows:
+    def __init__(self, http: HttpClient) -> None:
+        self._http = http
+
+    def list(self, *, account_id: str, request_options: RequestOptions | None = None) -> list[WhatsAppFlow]:
+        """Published native Flows for one number."""
+        data = self._http.request(
+            RequestSpec("GET", "/whatsapp/flows", idempotent=True, query={"accountId": account_id}),
+            request_options,
+        )
+        return [parse(WhatsAppFlow, item) for item in data["flows"]]
 
 
 class WhatsAppContacts:
@@ -137,7 +151,7 @@ class WhatsAppMessages:
     def send(
         self, params: WhatsAppMessageSend | Mapping[str, Any], *, request_options: RequestOptions | None = None
     ) -> WhatsAppMessage:
-        """Sends a template, text or product message.
+        """Sends a template, text, product or Flow message.
 
         An ``idempotencyKey`` is added when you leave it out, so a retried request never sends twice.
         """
@@ -192,5 +206,6 @@ class WhatsApp:
     def __init__(self, http: HttpClient) -> None:
         self.accounts = WhatsAppAccounts(http)
         self.templates = WhatsAppTemplates(http)
+        self.flows = WhatsAppFlows(http)
         self.contacts = WhatsAppContacts(http)
         self.messages = WhatsAppMessages(http)

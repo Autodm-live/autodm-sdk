@@ -1,6 +1,6 @@
 /*
  * AutoDM Public API
- * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and send templates, text and products under /whatsapp.
+ * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and list published Flows and send templates, text, products and Flows under /whatsapp.
  *
  * The version of the OpenAPI document: 1.0.0
  * 
@@ -42,6 +42,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
   WhatsAppMessage.JSON_PROPERTY_TO,
   WhatsAppMessage.JSON_PROPERTY_TYPE,
   WhatsAppMessage.JSON_PROPERTY_TEMPLATE_ID,
+  WhatsAppMessage.JSON_PROPERTY_FLOW_ID,
   WhatsAppMessage.JSON_PROPERTY_STATUS,
   WhatsAppMessage.JSON_PROPERTY_MESSAGE_ID,
   WhatsAppMessage.JSON_PROPERTY_ERROR,
@@ -77,7 +78,9 @@ public class WhatsAppMessage {
     
     TEXT(String.valueOf("text")),
     
-    PRODUCTS(String.valueOf("products"));
+    PRODUCTS(String.valueOf("products")),
+    
+    FLOW(String.valueOf("flow"));
 
     private String value;
 
@@ -112,6 +115,9 @@ public class WhatsAppMessage {
 
   public static final String JSON_PROPERTY_TEMPLATE_ID = "templateId";
   private JsonNullable<UUID> templateId = JsonNullable.<UUID>undefined();
+
+  public static final String JSON_PROPERTY_FLOW_ID = "flowId";
+  private JsonNullable<String> flowId = JsonNullable.<String>undefined();
 
   /**
    * Gets or Sets status
@@ -345,6 +351,38 @@ public class WhatsAppMessage {
 
   public void setTemplateId(@javax.annotation.Nullable UUID templateId) {
     this.templateId = JsonNullable.<UUID>of(templateId);
+  }
+
+
+  public WhatsAppMessage flowId(@javax.annotation.Nullable String flowId) {
+    this.flowId = JsonNullable.<String>of(flowId);
+    return this;
+  }
+
+  /**
+   * Meta Flow ID for Flow sends.
+   * @return flowId
+   */
+  @javax.annotation.Nullable
+  @JsonIgnore
+  public String getFlowId() {
+        return flowId.orElse(null);
+  }
+
+  @JsonProperty(JSON_PROPERTY_FLOW_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+
+  public JsonNullable<String> getFlowId_JsonNullable() {
+    return flowId;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_FLOW_ID)
+  public void setFlowId_JsonNullable(JsonNullable<String> flowId) {
+    this.flowId = flowId;
+  }
+
+  public void setFlowId(@javax.annotation.Nullable String flowId) {
+    this.flowId = JsonNullable.<String>of(flowId);
   }
 
 
@@ -638,6 +676,7 @@ public class WhatsAppMessage {
         Objects.equals(this.to, whatsAppMessage.to) &&
         Objects.equals(this.type, whatsAppMessage.type) &&
         equalsNullable(this.templateId, whatsAppMessage.templateId) &&
+        equalsNullable(this.flowId, whatsAppMessage.flowId) &&
         Objects.equals(this.status, whatsAppMessage.status) &&
         equalsNullable(this.messageId, whatsAppMessage.messageId) &&
         equalsNullable(this.error, whatsAppMessage.error) &&
@@ -655,7 +694,7 @@ public class WhatsAppMessage {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, accountId, hashCodeNullable(contactId), to, type, hashCodeNullable(templateId), status, hashCodeNullable(messageId), hashCodeNullable(error), hashCodeNullable(idempotencyKey), createdAt, hashCodeNullable(sentAt), hashCodeNullable(deliveredAt), hashCodeNullable(readAt), hashCodeNullable(failedAt));
+    return Objects.hash(id, accountId, hashCodeNullable(contactId), to, type, hashCodeNullable(templateId), hashCodeNullable(flowId), status, hashCodeNullable(messageId), hashCodeNullable(error), hashCodeNullable(idempotencyKey), createdAt, hashCodeNullable(sentAt), hashCodeNullable(deliveredAt), hashCodeNullable(readAt), hashCodeNullable(failedAt));
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -675,6 +714,7 @@ public class WhatsAppMessage {
     sb.append("    to: ").append(toIndentedString(to)).append("\n");
     sb.append("    type: ").append(toIndentedString(type)).append("\n");
     sb.append("    templateId: ").append(toIndentedString(templateId)).append("\n");
+    sb.append("    flowId: ").append(toIndentedString(flowId)).append("\n");
     sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("    messageId: ").append(toIndentedString(messageId)).append("\n");
     sb.append("    error: ").append(toIndentedString(error)).append("\n");

@@ -180,6 +180,24 @@ func (e AutomationCreateResponseType) Valid() bool {
 	}
 }
 
+// Defines values for AutomationCreateStatus.
+const (
+	AutomationCreateStatusACTIVE   AutomationCreateStatus = "ACTIVE"
+	AutomationCreateStatusDISABLED AutomationCreateStatus = "DISABLED"
+)
+
+// Valid indicates whether the value is a known member of the AutomationCreateStatus enum.
+func (e AutomationCreateStatus) Valid() bool {
+	switch e {
+	case AutomationCreateStatusACTIVE:
+		return true
+	case AutomationCreateStatusDISABLED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AutomationCreateTriggerType.
 const (
 	AutomationCreateTriggerTypeCOMMENT       AutomationCreateTriggerType = "COMMENT"
@@ -791,6 +809,7 @@ func (e WhatsAppMessageStatus) Valid() bool {
 
 // Defines values for WhatsAppMessageType.
 const (
+	WhatsAppMessageTypeFlow     WhatsAppMessageType = "flow"
 	WhatsAppMessageTypeProducts WhatsAppMessageType = "products"
 	WhatsAppMessageTypeTemplate WhatsAppMessageType = "template"
 	WhatsAppMessageTypeText     WhatsAppMessageType = "text"
@@ -799,6 +818,8 @@ const (
 // Valid indicates whether the value is a known member of the WhatsAppMessageType enum.
 func (e WhatsAppMessageType) Valid() bool {
 	switch e {
+	case WhatsAppMessageTypeFlow:
+		return true
 	case WhatsAppMessageTypeProducts:
 		return true
 	case WhatsAppMessageTypeTemplate:
@@ -812,6 +833,7 @@ func (e WhatsAppMessageType) Valid() bool {
 
 // Defines values for WhatsAppMessageSendType.
 const (
+	WhatsAppMessageSendTypeFlow     WhatsAppMessageSendType = "flow"
 	WhatsAppMessageSendTypeProducts WhatsAppMessageSendType = "products"
 	WhatsAppMessageSendTypeTemplate WhatsAppMessageSendType = "template"
 	WhatsAppMessageSendTypeText     WhatsAppMessageSendType = "text"
@@ -820,6 +842,8 @@ const (
 // Valid indicates whether the value is a known member of the WhatsAppMessageSendType enum.
 func (e WhatsAppMessageSendType) Valid() bool {
 	switch e {
+	case WhatsAppMessageSendTypeFlow:
+		return true
 	case WhatsAppMessageSendTypeProducts:
 		return true
 	case WhatsAppMessageSendTypeTemplate:
@@ -1290,10 +1314,14 @@ type AutomationCreate struct {
 	Platform               *AutomationCreatePlatform        `json:"platform,omitempty"`
 	ResponseType           *AutomationCreateResponseType    `json:"responseType,omitempty"`
 	SpecificMediaID        *string                          `json:"specificMediaId,omitempty"`
-	TelegramBotID          *openapi_types.UUID              `json:"telegramBotId,omitempty"`
-	ThreadsAccountID       *openapi_types.UUID              `json:"threadsAccountId,omitempty"`
-	TriggerType            *AutomationCreateTriggerType     `json:"triggerType,omitempty"`
-	XAccountID             *openapi_types.UUID              `json:"xAccountId,omitempty"`
+
+	// Status Use DISABLED to create a paused automation.
+	Status           *AutomationCreateStatus      `json:"status,omitempty"`
+	TelegramBotID    *openapi_types.UUID          `json:"telegramBotId,omitempty"`
+	ThreadsAccountID *openapi_types.UUID          `json:"threadsAccountId,omitempty"`
+	TiktokAccountID  *openapi_types.UUID          `json:"tiktokAccountId,omitempty"`
+	TriggerType      *AutomationCreateTriggerType `json:"triggerType,omitempty"`
+	XAccountID       *openapi_types.UUID          `json:"xAccountId,omitempty"`
 }
 
 // AutomationCreateMatchType defines model for AutomationCreate.MatchType.
@@ -1307,6 +1335,9 @@ type AutomationCreatePlatform string
 
 // AutomationCreateResponseType defines model for AutomationCreate.ResponseType.
 type AutomationCreateResponseType string
+
+// AutomationCreateStatus Use DISABLED to create a paused automation.
+type AutomationCreateStatus string
 
 // AutomationCreateTriggerType defines model for AutomationCreate.TriggerType.
 type AutomationCreateTriggerType string
@@ -1988,6 +2019,26 @@ type WhatsAppContactUpdate struct {
 // WhatsAppContactUpdateConsentSource Where the person agreed. Defaults to API.
 type WhatsAppContactUpdateConsentSource string
 
+// WhatsAppFlow defines model for WhatsAppFlow.
+type WhatsAppFlow struct {
+	Categories []string `json:"categories"`
+
+	// ID Meta Flow ID. Keep it as a string.
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// WhatsAppFlowMessage defines model for WhatsAppFlowMessage.
+type WhatsAppFlowMessage struct {
+	Body string `json:"body"`
+
+	// Cta Button label without emojis or line breaks.
+	Cta string `json:"cta"`
+
+	// FlowID Published Flow ID from GET /whatsapp/flows for this number.
+	FlowID string `json:"flowId"`
+}
+
 // WhatsAppMessage defines model for WhatsAppMessage.
 type WhatsAppMessage struct {
 	AccountID   *openapi_types.UUID `json:"accountId,omitempty"`
@@ -1998,7 +2049,10 @@ type WhatsAppMessage struct {
 		Code    *WhatsAppMessage_Error_Code `json:"code,omitempty"`
 		Message *string                     `json:"message,omitempty"`
 	} `json:"error,omitempty"`
-	FailedAt       *time.Time          `json:"failedAt,omitempty"`
+	FailedAt *time.Time `json:"failedAt,omitempty"`
+
+	// FlowID Meta Flow ID for Flow sends.
+	FlowID         *string             `json:"flowId,omitempty"`
 	ID             *openapi_types.UUID `json:"id,omitempty"`
 	IdempotencyKey *string             `json:"idempotencyKey,omitempty"`
 
@@ -2029,11 +2083,12 @@ type WhatsAppMessageStatus string
 // WhatsAppMessageType defines model for WhatsAppMessage.Type.
 type WhatsAppMessageType string
 
-// WhatsAppMessageSend Send one of template, text or products, to a phone number (to) or an existing contact (contactId).
+// WhatsAppMessageSend Send one of template, text, products or flow, to a phone number (to) or an existing contact (contactId).
 type WhatsAppMessageSend struct {
-	AccountID      openapi_types.UUID  `json:"accountId"`
-	ContactID      *openapi_types.UUID `json:"contactId,omitempty"`
-	IdempotencyKey *string             `json:"idempotencyKey,omitempty"`
+	AccountID      openapi_types.UUID   `json:"accountId"`
+	ContactID      *openapi_types.UUID  `json:"contactId,omitempty"`
+	Flow           *WhatsAppFlowMessage `json:"flow,omitempty"`
+	IdempotencyKey *string              `json:"idempotencyKey,omitempty"`
 
 	// Products Products from the catalog connected to the number. catalog: a button that opens the catalog. product: one product (retailerId). product_list: up to 30 products in up to 10 sections, with a header.
 	Products *WhatsAppProducts `json:"products,omitempty"`
@@ -2208,6 +2263,12 @@ type ListWhatsAppContactsParams struct {
 
 // ListWhatsAppContactsParamsConsent defines parameters for ListWhatsAppContacts.
 type ListWhatsAppContactsParamsConsent string
+
+// ListWhatsAppFlowsParams defines parameters for ListWhatsAppFlows.
+type ListWhatsAppFlowsParams struct {
+	// AccountID The WhatsApp number, from GET /whatsapp/accounts.
+	AccountID openapi_types.UUID `form:"accountId" json:"accountId"`
+}
 
 // ListWhatsAppMessagesParams defines parameters for ListWhatsAppMessages.
 type ListWhatsAppMessagesParams struct {

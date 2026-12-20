@@ -13,6 +13,7 @@ import (
 type WhatsAppService struct {
 	Accounts  *WhatsAppAccountsService
 	Templates *WhatsAppTemplatesService
+	Flows     *WhatsAppFlowsService
 	Contacts  *WhatsAppContactsService
 	Messages  *WhatsAppMessagesService
 }
@@ -58,6 +59,19 @@ func (s *WhatsAppTemplatesService) List(ctx context.Context, accountID string, o
 	q := url.Values{"accountId": {accountID}}
 	err := s.client.do(ctx, request{method: http.MethodGet, path: "/whatsapp/templates", query: q, idempotent: true}, &out, opts)
 	return out.Templates, err
+}
+
+// WhatsAppFlowsService lists published native Flows.
+type WhatsAppFlowsService struct{ client *Client }
+
+// List returns one number's published native Flows.
+func (s *WhatsAppFlowsService) List(ctx context.Context, accountID string, opts ...RequestOption) ([]WhatsAppFlow, error) {
+	var out struct {
+		Flows []WhatsAppFlow `json:"flows"`
+	}
+	q := url.Values{"accountId": {accountID}}
+	err := s.client.do(ctx, request{method: http.MethodGet, path: "/whatsapp/flows", query: q, idempotent: true}, &out, opts)
+	return out.Flows, err
 }
 
 // WhatsAppContactListParams filters contacts. AccountID is required; empty strings and zeros are left out.
@@ -146,7 +160,7 @@ func (p WhatsAppMessageListParams) query() url.Values {
 // WhatsAppMessagesService sends messages and reads their delivery status.
 type WhatsAppMessagesService struct{ client *Client }
 
-// Send sends a template, text or product message. When IdempotencyKey is empty a random one is set,
+// Send sends a template, text, product or Flow message. When IdempotencyKey is empty a random one is set,
 // and every retry reuses it, so the person never gets the message twice.
 func (s *WhatsAppMessagesService) Send(ctx context.Context, params WhatsAppMessageSend, opts ...RequestOption) (*WhatsAppMessage, error) {
 	if params.IdempotencyKey == nil || *params.IdempotencyKey == "" {

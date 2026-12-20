@@ -8,6 +8,7 @@ import live.autodm.sdk.model.ListWhatsAppAccounts200Response;
 import live.autodm.sdk.model.ListWhatsAppContacts200Response;
 import live.autodm.sdk.model.ListWhatsAppMessages200Response;
 import live.autodm.sdk.model.ListWhatsAppTemplates200Response;
+import live.autodm.sdk.model.ListWhatsAppFlows200Response;
 import live.autodm.sdk.model.WhatsAppAccount;
 import live.autodm.sdk.model.WhatsAppContact;
 import live.autodm.sdk.model.WhatsAppContactCreate;
@@ -15,6 +16,7 @@ import live.autodm.sdk.model.WhatsAppContactUpdate;
 import live.autodm.sdk.model.WhatsAppMessage;
 import live.autodm.sdk.model.WhatsAppMessageSend;
 import live.autodm.sdk.model.WhatsAppTemplate;
+import live.autodm.sdk.model.WhatsAppFlow;
 
 /** {@code /whatsapp/*}. Needs a plan with WhatsApp. */
 public final class WhatsApp {
@@ -38,6 +40,12 @@ public final class WhatsApp {
     public List<WhatsAppTemplate> templates(String accountId) {
         ListWhatsAppTemplates200Response r = transport.request("GET", "/whatsapp/templates", Map.of("accountId", accountId), null, true, null, Types.of(ListWhatsAppTemplates200Response.class));
         return r.getTemplates();
+    }
+
+    /** Published native Flows for one number. */
+    public List<WhatsAppFlow> flows(String accountId) {
+        ListWhatsAppFlows200Response r = transport.request("GET", "/whatsapp/flows", Map.of("accountId", accountId), null, true, null, Types.of(ListWhatsAppFlows200Response.class));
+        return r.getFlows();
     }
 
     /** Contacts and their marketing consent. */

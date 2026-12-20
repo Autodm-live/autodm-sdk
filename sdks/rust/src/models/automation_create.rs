@@ -1,7 +1,7 @@
 /*
  * AutoDM Public API
  *
- * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and send templates, text and products under /whatsapp.
+ * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and list published Flows and send templates, text, products and Flows under /whatsapp.
  *
  * The version of the OpenAPI document: 1.0.0
  *
@@ -27,6 +27,11 @@ pub struct AutomationCreate {
     pub threads_account_id: Option<uuid::Uuid>,
     #[serde(rename = "xAccountId", skip_serializing_if = "Option::is_none")]
     pub x_account_id: Option<uuid::Uuid>,
+    #[serde(rename = "tiktokAccountId", skip_serializing_if = "Option::is_none")]
+    pub tiktok_account_id: Option<uuid::Uuid>,
+    /// Use DISABLED to create a paused automation.
+    #[serde(rename = "status", skip_serializing_if = "Option::is_none")]
+    pub status: Option<Status>,
     #[serde(rename = "discordBotId", skip_serializing_if = "Option::is_none")]
     pub discord_bot_id: Option<uuid::Uuid>,
     #[serde(rename = "channelId", skip_serializing_if = "Option::is_none")]
@@ -66,6 +71,8 @@ impl AutomationCreate {
             telegram_bot_id: None,
             threads_account_id: None,
             x_account_id: None,
+            tiktok_account_id: None,
+            status: None,
             discord_bot_id: None,
             channel_id: None,
             trigger_type: None,
@@ -103,6 +110,20 @@ pub enum Platform {
 impl Default for Platform {
     fn default() -> Platform {
         Self::Instagram
+    }
+}
+/// Use DISABLED to create a paused automation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
+pub enum Status {
+    #[serde(rename = "ACTIVE")]
+    Active,
+    #[serde(rename = "DISABLED")]
+    Disabled,
+}
+
+impl Default for Status {
+    fn default() -> Status {
+        Self::Active
     }
 }
 ///

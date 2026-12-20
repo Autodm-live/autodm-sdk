@@ -34,7 +34,7 @@ class CoverageTest {
             ObjectNode body = (ObjectNode) readQuietly(FakeApi.AUTOMATION);
             body.put("format", "TEXT").put("total", 0).put("page", 1).put("limit", 25).put("totalPages", 1);
             body.putArray("messages");
-            for (String key : new String[] {"accounts", "templates", "contacts", "automations"}) {
+            for (String key : new String[] {"accounts", "templates", "flows", "contacts", "automations"}) {
                 if (call.rawPath.endsWith("/" + key)) {
                     body.putArray(key);
                 }
@@ -57,6 +57,7 @@ class CoverageTest {
             c.templates().retrieve(id);
             c.whatsapp().accounts();
             c.whatsapp().templates("a");
+            c.whatsapp().flows("a");
             c.whatsapp().contacts().list("a", ListParams.defaults());
             c.whatsapp().contacts().create(new WhatsAppContactCreate());
             c.whatsapp().contacts().retrieve(id);

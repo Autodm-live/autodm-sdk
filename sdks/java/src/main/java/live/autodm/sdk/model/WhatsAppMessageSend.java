@@ -1,6 +1,6 @@
 /*
  * AutoDM Public API
- * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and send templates, text and products under /whatsapp.
+ * Create and read automations and message templates for an AutoDM account. Create a key in Developer settings, then send it as Authorization: Bearer YOUR_API_KEY. Read keys can call GET. Write keys can also call POST. If a key has an IP allowlist, requests from other addresses are rejected. The default limit is 60 requests per key per minute. RateLimit response headers show the current window. List endpoints return one page. page defaults to 1. limit defaults to 25 and is capped at 100. AI reply options are not available on this API. Write keys can also call PATCH and DELETE. WhatsApp: list numbers and templates, manage contacts and their marketing consent, and list published Flows and send templates, text, products and Flows under /whatsapp.
  *
  * The version of the OpenAPI document: 1.0.0
  * 
@@ -23,13 +23,14 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Arrays;
 import java.util.UUID;
+import live.autodm.sdk.model.WhatsAppFlowMessage;
 import live.autodm.sdk.model.WhatsAppMessageSendTemplate;
 import live.autodm.sdk.model.WhatsAppProducts;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 
 /**
- * Send one of template, text or products, to a phone number (to) or an existing contact (contactId).
+ * Send one of template, text, products or flow, to a phone number (to) or an existing contact (contactId).
  */
 @JsonPropertyOrder({
   WhatsAppMessageSend.JSON_PROPERTY_ACCOUNT_ID,
@@ -39,6 +40,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
   WhatsAppMessageSend.JSON_PROPERTY_TEMPLATE,
   WhatsAppMessageSend.JSON_PROPERTY_TEXT,
   WhatsAppMessageSend.JSON_PROPERTY_PRODUCTS,
+  WhatsAppMessageSend.JSON_PROPERTY_FLOW,
   WhatsAppMessageSend.JSON_PROPERTY_IDEMPOTENCY_KEY
 })
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.14.0")
@@ -63,7 +65,9 @@ public class WhatsAppMessageSend {
     
     TEXT(String.valueOf("text")),
     
-    PRODUCTS(String.valueOf("products"));
+    PRODUCTS(String.valueOf("products")),
+    
+    FLOW(String.valueOf("flow"));
 
     private String value;
 
@@ -107,6 +111,10 @@ public class WhatsAppMessageSend {
   public static final String JSON_PROPERTY_PRODUCTS = "products";
   @javax.annotation.Nullable
   private WhatsAppProducts products;
+
+  public static final String JSON_PROPERTY_FLOW = "flow";
+  @javax.annotation.Nullable
+  private WhatsAppFlowMessage flow;
 
   public static final String JSON_PROPERTY_IDEMPOTENCY_KEY = "idempotencyKey";
   @javax.annotation.Nullable
@@ -283,6 +291,30 @@ public class WhatsAppMessageSend {
   }
 
 
+  public WhatsAppMessageSend flow(@javax.annotation.Nullable WhatsAppFlowMessage flow) {
+    this.flow = flow;
+    return this;
+  }
+
+  /**
+   * Get flow
+   * @return flow
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_FLOW)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public WhatsAppFlowMessage getFlow() {
+    return flow;
+  }
+
+
+  @JsonProperty(JSON_PROPERTY_FLOW)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void setFlow(@javax.annotation.Nullable WhatsAppFlowMessage flow) {
+    this.flow = flow;
+  }
+
+
   public WhatsAppMessageSend idempotencyKey(@javax.annotation.Nullable String idempotencyKey) {
     this.idempotencyKey = idempotencyKey;
     return this;
@@ -326,12 +358,13 @@ public class WhatsAppMessageSend {
         Objects.equals(this.template, whatsAppMessageSend.template) &&
         Objects.equals(this.text, whatsAppMessageSend.text) &&
         Objects.equals(this.products, whatsAppMessageSend.products) &&
+        Objects.equals(this.flow, whatsAppMessageSend.flow) &&
         Objects.equals(this.idempotencyKey, whatsAppMessageSend.idempotencyKey);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(accountId, to, contactId, type, template, text, products, idempotencyKey);
+    return Objects.hash(accountId, to, contactId, type, template, text, products, flow, idempotencyKey);
   }
 
   @Override
@@ -345,6 +378,7 @@ public class WhatsAppMessageSend {
     sb.append("    template: ").append(toIndentedString(template)).append("\n");
     sb.append("    text: ").append(toIndentedString(text)).append("\n");
     sb.append("    products: ").append(toIndentedString(products)).append("\n");
+    sb.append("    flow: ").append(toIndentedString(flow)).append("\n");
     sb.append("    idempotencyKey: ").append(toIndentedString(idempotencyKey)).append("\n");
     sb.append("}");
     return sb.toString();

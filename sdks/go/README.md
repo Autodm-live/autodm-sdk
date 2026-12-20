@@ -12,6 +12,8 @@ go get github.com/Autodm-live/autodm-sdk/sdks/go@v0.1.1
 Create an API key in AutoDM **Developer settings**. Read keys can call GET endpoints; write keys can also create,
 update and send.
 
+List published WhatsApp Flows with either key. To send, use a write key and a recipient who messaged you within the last 24 hours. Keep the Flow ID as a string and reuse the request ID on retries.
+
 ```go
 import autodm "github.com/Autodm-live/autodm-sdk/sdks/go"
 
@@ -27,12 +29,30 @@ for automation, err := range client.Automations.ListAll(ctx, nil) {
 	fmt.Println(automation.Name, automation.SentCount)
 }
 
-to, key := "15551234567", "order-1042-shipped"
+flows, err := client.WhatsApp.Flows.List(ctx, accountID.String())
+if err != nil {
+	log.Fatal(err)
+}
+var selected *autodm.WhatsAppFlow
+for i := range flows {
+	if flows[i].ID == selectedFlowID {
+		selected = &flows[i]
+		break
+	}
+}
+if selected == nil {
+	log.Fatal("Choose a published Flow for this number")
+}
 message, err := client.WhatsApp.Messages.Send(ctx, autodm.WhatsAppMessageSend{
 	AccountID:      accountID,
-	To:             &to,
-	IdempotencyKey: &key,
+	ContactID:      &contactID,
+	Flow:           &autodm.WhatsAppFlowMessage{FlowID: selected.ID, Body: "How was your visit?", Cta: "Give feedback"},
+	IdempotencyKey: &requestID,
 })
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(message.Status)
 ```
 
 `WhatsApp.Messages.Send` sets a random `IdempotencyKey` when you leave it empty, and every retry reuses it, so a
