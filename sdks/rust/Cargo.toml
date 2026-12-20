@@ -39,7 +39,7 @@ httpdate = "1"
 
 [dev-dependencies]
 tokio = { version = "1.38", features = ["macros", "rt-multi-thread", "time"] }
-wiremock = ">=0.6, <0.6.5" # 0.6.5 needs Rust 1.88 without declaring it
+wiremock = ">=0.6, <0.6.6" # 0.6.5 needs Rust 1.88 without declaring it
 
 [lints.rust]
 unsafe_code = "forbid"
