@@ -2558,8 +2558,17 @@
             "enum": [
               "ALL_POSTS",
               "SPECIFIC_POST",
+              "NEXT_POST",
               null
-            ]
+            ],
+            "description": "NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409."
+          },
+          "specificMediaId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The post the automation is limited to. Null for all posts, and while a NEXT_POST automation is waiting."
           }
         }
       },
@@ -2833,8 +2842,10 @@
             "type": "string",
             "enum": [
               "ALL_POSTS",
-              "SPECIFIC_POST"
-            ]
+              "SPECIFIC_POST",
+              "NEXT_POST"
+            ],
+            "description": "NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409."
           },
           "specificMediaId": {
             "type": "string"

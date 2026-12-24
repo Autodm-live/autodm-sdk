@@ -372,6 +372,7 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
     public const MATCH_TYPE_EXACT = 'EXACT';
     public const MEDIA_TARGET_TYPE_ALL_POSTS = 'ALL_POSTS';
     public const MEDIA_TARGET_TYPE_SPECIFIC_POST = 'SPECIFIC_POST';
+    public const MEDIA_TARGET_TYPE_NEXT_POST = 'NEXT_POST';
     public const RESPONSE_TYPE_DM_ONLY = 'DM_ONLY';
     public const RESPONSE_TYPE_COMMENT_ONLY = 'COMMENT_ONLY';
     public const RESPONSE_TYPE_BOTH = 'BOTH';
@@ -452,6 +453,7 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
         return [
             self::MEDIA_TARGET_TYPE_ALL_POSTS,
             self::MEDIA_TARGET_TYPE_SPECIFIC_POST,
+            self::MEDIA_TARGET_TYPE_NEXT_POST,
         ];
     }
 
@@ -1061,7 +1063,7 @@ class AutomationCreate implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets mediaTargetType
      *
-     * @param string|null $mediaTargetType mediaTargetType
+     * @param string|null $mediaTargetType NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
      *
      * @return self
      */

@@ -634,8 +634,11 @@ export type components = {
             keyword?: string;
             /** @enum {string} */
             matchType?: "CONTAINS" | "EXACT";
-            /** @enum {string} */
-            mediaTargetType?: "ALL_POSTS" | "SPECIFIC_POST";
+            /**
+             * @description NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
+             * @enum {string}
+             */
+            mediaTargetType?: "ALL_POSTS" | "SPECIFIC_POST" | "NEXT_POST";
             message?: string;
             name: string;
             /** @enum {string} */
@@ -701,8 +704,13 @@ export type components = {
             keyword?: string | null;
             /** @enum {string|null} */
             matchType?: "CONTAINS" | "EXACT" | null;
-            /** @enum {string|null} */
-            mediaTargetType?: "ALL_POSTS" | "SPECIFIC_POST" | null;
+            /**
+             * @description NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
+             * @enum {string|null}
+             */
+            mediaTargetType?: "ALL_POSTS" | "SPECIFIC_POST" | "NEXT_POST" | null;
+            /** @description The post the automation is limited to. Null for all posts, and while a NEXT_POST automation is waiting. */
+            specificMediaId?: string | null;
             /** @enum {string} */
             type?: "COMMENT" | "DIRECT_MESSAGE" | "STORY_REPLY" | "STORY_MENTION" | "START_LINK" | "MENTION" | "REACTION" | "NEW_MEMBER" | "SLASH_COMMAND" | "SERVER_BOOST" | "MEMBER_LEAVE";
         };

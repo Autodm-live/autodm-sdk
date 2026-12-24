@@ -279,12 +279,14 @@ public class AutomationCreate {
   private MatchTypeEnum matchType;
 
   /**
-   * Gets or Sets mediaTargetType
+   * NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
    */
   public enum MediaTargetTypeEnum {
     ALL_POSTS(String.valueOf("ALL_POSTS")),
     
-    SPECIFIC_POST(String.valueOf("SPECIFIC_POST"));
+    SPECIFIC_POST(String.valueOf("SPECIFIC_POST")),
+    
+    NEXT_POST(String.valueOf("NEXT_POST"));
 
     private String value;
 
@@ -723,7 +725,7 @@ public class AutomationCreate {
   }
 
   /**
-   * Get mediaTargetType
+   * NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
    * @return mediaTargetType
    */
   @javax.annotation.Nullable
