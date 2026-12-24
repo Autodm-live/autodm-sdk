@@ -60,7 +60,8 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
         'type' => 'string',
         'keyword' => 'string',
         'matchType' => 'string',
-        'mediaTargetType' => 'string'
+        'mediaTargetType' => 'string',
+        'specificMediaId' => 'string'
     ];
 
     /**
@@ -74,7 +75,8 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
         'type' => null,
         'keyword' => null,
         'matchType' => null,
-        'mediaTargetType' => null
+        'mediaTargetType' => null,
+        'specificMediaId' => null
     ];
 
     /**
@@ -86,7 +88,8 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
         'type' => false,
         'keyword' => true,
         'matchType' => true,
-        'mediaTargetType' => true
+        'mediaTargetType' => true,
+        'specificMediaId' => true
     ];
 
     /**
@@ -178,7 +181,8 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
         'type' => 'type',
         'keyword' => 'keyword',
         'matchType' => 'matchType',
-        'mediaTargetType' => 'mediaTargetType'
+        'mediaTargetType' => 'mediaTargetType',
+        'specificMediaId' => 'specificMediaId'
     ];
 
     /**
@@ -190,7 +194,8 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
         'type' => 'setType',
         'keyword' => 'setKeyword',
         'matchType' => 'setMatchType',
-        'mediaTargetType' => 'setMediaTargetType'
+        'mediaTargetType' => 'setMediaTargetType',
+        'specificMediaId' => 'setSpecificMediaId'
     ];
 
     /**
@@ -202,7 +207,8 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
         'type' => 'getType',
         'keyword' => 'getKeyword',
         'matchType' => 'getMatchType',
-        'mediaTargetType' => 'getMediaTargetType'
+        'mediaTargetType' => 'getMediaTargetType',
+        'specificMediaId' => 'getSpecificMediaId'
     ];
 
     /**
@@ -261,6 +267,7 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
     public const MATCH_TYPE_EXACT = 'EXACT';
     public const MEDIA_TARGET_TYPE_ALL_POSTS = 'ALL_POSTS';
     public const MEDIA_TARGET_TYPE_SPECIFIC_POST = 'SPECIFIC_POST';
+    public const MEDIA_TARGET_TYPE_NEXT_POST = 'NEXT_POST';
 
     /**
      * Gets allowable values of the enum
@@ -307,6 +314,7 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
         return [
             self::MEDIA_TARGET_TYPE_ALL_POSTS,
             self::MEDIA_TARGET_TYPE_SPECIFIC_POST,
+            self::MEDIA_TARGET_TYPE_NEXT_POST,
         ];
     }
 
@@ -329,6 +337,7 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
         $this->setIfExists('keyword', $data ?? [], null);
         $this->setIfExists('matchType', $data ?? [], null);
         $this->setIfExists('mediaTargetType', $data ?? [], null);
+        $this->setIfExists('specificMediaId', $data ?? [], null);
     }
 
     /**
@@ -528,7 +537,7 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets mediaTargetType
      *
-     * @param string|null $mediaTargetType mediaTargetType
+     * @param string|null $mediaTargetType NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
      *
      * @return self
      */
@@ -555,6 +564,40 @@ class AutomationTrigger implements ModelInterface, ArrayAccess, \JsonSerializabl
             );
         }
         $this->container['mediaTargetType'] = $mediaTargetType;
+
+        return $this;
+    }
+
+    /**
+     * Gets specificMediaId
+     *
+     * @return string|null
+     */
+    public function getSpecificMediaId()
+    {
+        return $this->container['specificMediaId'];
+    }
+
+    /**
+     * Sets specificMediaId
+     *
+     * @param string|null $specificMediaId The post the automation is limited to. Null for all posts, and while a NEXT_POST automation is waiting.
+     *
+     * @return self
+     */
+    public function setSpecificMediaId($specificMediaId)
+    {
+        if (is_null($specificMediaId)) {
+            array_push($this->openAPINullablesSetToNull, 'specificMediaId');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('specificMediaId', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['specificMediaId'] = $specificMediaId;
 
         return $this;
     }

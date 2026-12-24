@@ -42,6 +42,7 @@ pub struct AutomationCreate {
     pub keyword: Option<String>,
     #[serde(rename = "matchType", skip_serializing_if = "Option::is_none")]
     pub match_type: Option<MatchType>,
+    /// NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
     #[serde(rename = "mediaTargetType", skip_serializing_if = "Option::is_none")]
     pub media_target_type: Option<MediaTargetType>,
     #[serde(rename = "specificMediaId", skip_serializing_if = "Option::is_none")]
@@ -172,13 +173,15 @@ impl Default for MatchType {
         Self::Contains
     }
 }
-///
+/// NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum MediaTargetType {
     #[serde(rename = "ALL_POSTS")]
     AllPosts,
     #[serde(rename = "SPECIFIC_POST")]
     SpecificPost,
+    #[serde(rename = "NEXT_POST")]
+    NextPost,
 }
 
 impl Default for MediaTargetType {

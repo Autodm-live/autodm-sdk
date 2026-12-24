@@ -36,7 +36,8 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
   AutomationTrigger.JSON_PROPERTY_TYPE,
   AutomationTrigger.JSON_PROPERTY_KEYWORD,
   AutomationTrigger.JSON_PROPERTY_MATCH_TYPE,
-  AutomationTrigger.JSON_PROPERTY_MEDIA_TARGET_TYPE
+  AutomationTrigger.JSON_PROPERTY_MEDIA_TARGET_TYPE,
+  AutomationTrigger.JSON_PROPERTY_SPECIFIC_MEDIA_ID
 })
 @javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.14.0")
 public class AutomationTrigger {
@@ -139,12 +140,14 @@ public class AutomationTrigger {
   private JsonNullable<MatchTypeEnum> matchType = JsonNullable.<MatchTypeEnum>undefined();
 
   /**
-   * Gets or Sets mediaTargetType
+   * NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
    */
   public enum MediaTargetTypeEnum {
     ALL_POSTS(String.valueOf("ALL_POSTS")),
     
-    SPECIFIC_POST(String.valueOf("SPECIFIC_POST"));
+    SPECIFIC_POST(String.valueOf("SPECIFIC_POST")),
+    
+    NEXT_POST(String.valueOf("NEXT_POST"));
 
     private String value;
 
@@ -175,6 +178,9 @@ public class AutomationTrigger {
 
   public static final String JSON_PROPERTY_MEDIA_TARGET_TYPE = "mediaTargetType";
   private JsonNullable<MediaTargetTypeEnum> mediaTargetType = JsonNullable.<MediaTargetTypeEnum>undefined();
+
+  public static final String JSON_PROPERTY_SPECIFIC_MEDIA_ID = "specificMediaId";
+  private JsonNullable<String> specificMediaId = JsonNullable.<String>undefined();
 
   public AutomationTrigger() { 
   }
@@ -273,7 +279,7 @@ public class AutomationTrigger {
   }
 
   /**
-   * Get mediaTargetType
+   * NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
    * @return mediaTargetType
    */
   @javax.annotation.Nullable
@@ -299,6 +305,38 @@ public class AutomationTrigger {
   }
 
 
+  public AutomationTrigger specificMediaId(@javax.annotation.Nullable String specificMediaId) {
+    this.specificMediaId = JsonNullable.<String>of(specificMediaId);
+    return this;
+  }
+
+  /**
+   * The post the automation is limited to. Null for all posts, and while a NEXT_POST automation is waiting.
+   * @return specificMediaId
+   */
+  @javax.annotation.Nullable
+  @JsonIgnore
+  public String getSpecificMediaId() {
+        return specificMediaId.orElse(null);
+  }
+
+  @JsonProperty(JSON_PROPERTY_SPECIFIC_MEDIA_ID)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+
+  public JsonNullable<String> getSpecificMediaId_JsonNullable() {
+    return specificMediaId;
+  }
+  
+  @JsonProperty(JSON_PROPERTY_SPECIFIC_MEDIA_ID)
+  public void setSpecificMediaId_JsonNullable(JsonNullable<String> specificMediaId) {
+    this.specificMediaId = specificMediaId;
+  }
+
+  public void setSpecificMediaId(@javax.annotation.Nullable String specificMediaId) {
+    this.specificMediaId = JsonNullable.<String>of(specificMediaId);
+  }
+
+
   /**
    * Return true if this AutomationTrigger object is equal to o.
    */
@@ -314,7 +352,8 @@ public class AutomationTrigger {
     return Objects.equals(this.type, automationTrigger.type) &&
         equalsNullable(this.keyword, automationTrigger.keyword) &&
         equalsNullable(this.matchType, automationTrigger.matchType) &&
-        equalsNullable(this.mediaTargetType, automationTrigger.mediaTargetType);
+        equalsNullable(this.mediaTargetType, automationTrigger.mediaTargetType) &&
+        equalsNullable(this.specificMediaId, automationTrigger.specificMediaId);
   }
 
   private static <T> boolean equalsNullable(JsonNullable<T> a, JsonNullable<T> b) {
@@ -323,7 +362,7 @@ public class AutomationTrigger {
 
   @Override
   public int hashCode() {
-    return Objects.hash(type, hashCodeNullable(keyword), hashCodeNullable(matchType), hashCodeNullable(mediaTargetType));
+    return Objects.hash(type, hashCodeNullable(keyword), hashCodeNullable(matchType), hashCodeNullable(mediaTargetType), hashCodeNullable(specificMediaId));
   }
 
   private static <T> int hashCodeNullable(JsonNullable<T> a) {
@@ -341,6 +380,7 @@ public class AutomationTrigger {
     sb.append("    keyword: ").append(toIndentedString(keyword)).append("\n");
     sb.append("    matchType: ").append(toIndentedString(matchType)).append("\n");
     sb.append("    mediaTargetType: ").append(toIndentedString(mediaTargetType)).append("\n");
+    sb.append("    specificMediaId: ").append(toIndentedString(specificMediaId)).append("\n");
     sb.append("}");
     return sb.toString();
   }

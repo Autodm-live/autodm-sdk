@@ -111,6 +111,7 @@ func (e AutomationCreateMatchType) Valid() bool {
 // Defines values for AutomationCreateMediaTargetType.
 const (
 	AutomationCreateMediaTargetTypeALLPOSTS     AutomationCreateMediaTargetType = "ALL_POSTS"
+	AutomationCreateMediaTargetTypeNEXTPOST     AutomationCreateMediaTargetType = "NEXT_POST"
 	AutomationCreateMediaTargetTypeSPECIFICPOST AutomationCreateMediaTargetType = "SPECIFIC_POST"
 )
 
@@ -118,6 +119,8 @@ const (
 func (e AutomationCreateMediaTargetType) Valid() bool {
 	switch e {
 	case AutomationCreateMediaTargetTypeALLPOSTS:
+		return true
+	case AutomationCreateMediaTargetTypeNEXTPOST:
 		return true
 	case AutomationCreateMediaTargetTypeSPECIFICPOST:
 		return true
@@ -301,6 +304,7 @@ func (e AutomationTriggerMatchType) Valid() bool {
 const (
 	AutomationTriggerMediaTargetTypeALLPOSTS     AutomationTriggerMediaTargetType = "ALL_POSTS"
 	AutomationTriggerMediaTargetTypeLessThanNil  AutomationTriggerMediaTargetType = "<nil>"
+	AutomationTriggerMediaTargetTypeNEXTPOST     AutomationTriggerMediaTargetType = "NEXT_POST"
 	AutomationTriggerMediaTargetTypeSPECIFICPOST AutomationTriggerMediaTargetType = "SPECIFIC_POST"
 )
 
@@ -310,6 +314,8 @@ func (e AutomationTriggerMediaTargetType) Valid() bool {
 	case AutomationTriggerMediaTargetTypeALLPOSTS:
 		return true
 	case AutomationTriggerMediaTargetTypeLessThanNil:
+		return true
+	case AutomationTriggerMediaTargetTypeNEXTPOST:
 		return true
 	case AutomationTriggerMediaTargetTypeSPECIFICPOST:
 		return true
@@ -1299,21 +1305,23 @@ type AutomationActionResponseType string
 
 // AutomationCreate defines model for AutomationCreate.
 type AutomationCreate struct {
-	ChannelID              *openapi_types.UUID              `json:"channelId,omitempty"`
-	CommentReplyTemplateID *openapi_types.UUID              `json:"commentReplyTemplateId,omitempty"`
-	CommentReplyText       *string                          `json:"commentReplyText,omitempty"`
-	DiscordBotID           *openapi_types.UUID              `json:"discordBotId,omitempty"`
-	DmTemplateID           *openapi_types.UUID              `json:"dmTemplateId,omitempty"`
-	FacebookPageID         *openapi_types.UUID              `json:"facebookPageId,omitempty"`
-	InstagramAccountID     *openapi_types.UUID              `json:"instagramAccountId,omitempty"`
-	Keyword                *string                          `json:"keyword,omitempty"`
-	MatchType              *AutomationCreateMatchType       `json:"matchType,omitempty"`
-	MediaTargetType        *AutomationCreateMediaTargetType `json:"mediaTargetType,omitempty"`
-	Message                *string                          `json:"message,omitempty"`
-	Name                   string                           `json:"name"`
-	Platform               *AutomationCreatePlatform        `json:"platform,omitempty"`
-	ResponseType           *AutomationCreateResponseType    `json:"responseType,omitempty"`
-	SpecificMediaID        *string                          `json:"specificMediaId,omitempty"`
+	ChannelID              *openapi_types.UUID        `json:"channelId,omitempty"`
+	CommentReplyTemplateID *openapi_types.UUID        `json:"commentReplyTemplateId,omitempty"`
+	CommentReplyText       *string                    `json:"commentReplyText,omitempty"`
+	DiscordBotID           *openapi_types.UUID        `json:"discordBotId,omitempty"`
+	DmTemplateID           *openapi_types.UUID        `json:"dmTemplateId,omitempty"`
+	FacebookPageID         *openapi_types.UUID        `json:"facebookPageId,omitempty"`
+	InstagramAccountID     *openapi_types.UUID        `json:"instagramAccountId,omitempty"`
+	Keyword                *string                    `json:"keyword,omitempty"`
+	MatchType              *AutomationCreateMatchType `json:"matchType,omitempty"`
+
+	// MediaTargetType NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
+	MediaTargetType *AutomationCreateMediaTargetType `json:"mediaTargetType,omitempty"`
+	Message         *string                          `json:"message,omitempty"`
+	Name            string                           `json:"name"`
+	Platform        *AutomationCreatePlatform        `json:"platform,omitempty"`
+	ResponseType    *AutomationCreateResponseType    `json:"responseType,omitempty"`
+	SpecificMediaID *string                          `json:"specificMediaId,omitempty"`
 
 	// Status Use DISABLED to create a paused automation.
 	Status           *AutomationCreateStatus      `json:"status,omitempty"`
@@ -1327,7 +1335,7 @@ type AutomationCreate struct {
 // AutomationCreateMatchType defines model for AutomationCreate.MatchType.
 type AutomationCreateMatchType string
 
-// AutomationCreateMediaTargetType defines model for AutomationCreate.MediaTargetType.
+// AutomationCreateMediaTargetType NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
 type AutomationCreateMediaTargetType string
 
 // AutomationCreatePlatform defines model for AutomationCreate.Platform.
@@ -1389,16 +1397,21 @@ type AutomationStatsStatus string
 
 // AutomationTrigger defines model for AutomationTrigger.
 type AutomationTrigger struct {
-	Keyword         *string                           `json:"keyword,omitempty"`
-	MatchType       *AutomationTriggerMatchType       `json:"matchType,omitempty"`
+	Keyword   *string                     `json:"keyword,omitempty"`
+	MatchType *AutomationTriggerMatchType `json:"matchType,omitempty"`
+
+	// MediaTargetType NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
 	MediaTargetType *AutomationTriggerMediaTargetType `json:"mediaTargetType,omitempty"`
-	Type            *AutomationTriggerType            `json:"type,omitempty"`
+
+	// SpecificMediaID The post the automation is limited to. Null for all posts, and while a NEXT_POST automation is waiting.
+	SpecificMediaID *string                `json:"specificMediaId,omitempty"`
+	Type            *AutomationTriggerType `json:"type,omitempty"`
 }
 
 // AutomationTriggerMatchType defines model for AutomationTrigger.MatchType.
 type AutomationTriggerMatchType string
 
-// AutomationTriggerMediaTargetType defines model for AutomationTrigger.MediaTargetType.
+// AutomationTriggerMediaTargetType NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
 type AutomationTriggerMediaTargetType string
 
 // AutomationTriggerType defines model for AutomationTrigger.Type.

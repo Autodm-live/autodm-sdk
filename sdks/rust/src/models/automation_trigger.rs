@@ -29,6 +29,7 @@ pub struct AutomationTrigger {
         skip_serializing_if = "Option::is_none"
     )]
     pub match_type: Option<Option<MatchType>>,
+    /// NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
     #[serde(
         rename = "mediaTargetType",
         default,
@@ -36,6 +37,14 @@ pub struct AutomationTrigger {
         skip_serializing_if = "Option::is_none"
     )]
     pub media_target_type: Option<Option<MediaTargetType>>,
+    /// The post the automation is limited to. Null for all posts, and while a NEXT_POST automation is waiting.
+    #[serde(
+        rename = "specificMediaId",
+        default,
+        with = "::serde_with::rust::double_option",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub specific_media_id: Option<Option<String>>,
 }
 
 impl AutomationTrigger {
@@ -45,6 +54,7 @@ impl AutomationTrigger {
             keyword: None,
             match_type: None,
             media_target_type: None,
+            specific_media_id: None,
         }
     }
 }
@@ -94,13 +104,15 @@ impl Default for MatchType {
         Self::Contains
     }
 }
-///
+/// NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, Serialize, Deserialize)]
 pub enum MediaTargetType {
     #[serde(rename = "ALL_POSTS")]
     AllPosts,
     #[serde(rename = "SPECIFIC_POST")]
     SpecificPost,
+    #[serde(rename = "NEXT_POST")]
+    NextPost,
 }
 
 impl Default for MediaTargetType {

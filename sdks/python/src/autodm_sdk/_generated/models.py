@@ -40,7 +40,18 @@ class AutomationTrigger(BaseModel):
     ) = None
     keyword: str | None = None
     matchType: Literal["CONTAINS", "EXACT"] | None = None
-    mediaTargetType: Literal["ALL_POSTS", "SPECIFIC_POST"] | None = None
+    mediaTargetType: Annotated[
+        Literal["ALL_POSTS", "SPECIFIC_POST", "NEXT_POST"] | None,
+        Field(
+            description="NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409."
+        ),
+    ] = None
+    specificMediaId: Annotated[
+        str | None,
+        Field(
+            description="The post the automation is limited to. Null for all posts, and while a NEXT_POST automation is waiting."
+        ),
+    ] = None
 
 
 class AutomationAction(BaseModel):
@@ -126,7 +137,12 @@ class AutomationCreate(BaseModel):
     ) = None
     keyword: Annotated[str | None, Field(max_length=100)] = None
     matchType: Literal["CONTAINS", "EXACT"] | None = None
-    mediaTargetType: Literal["ALL_POSTS", "SPECIFIC_POST"] | None = None
+    mediaTargetType: Annotated[
+        Literal["ALL_POSTS", "SPECIFIC_POST", "NEXT_POST"] | None,
+        Field(
+            description="NEXT_POST (Instagram, Facebook and TikTok comment automations) waits for the first post published after the automation is switched on, then turns into SPECIFIC_POST for that post. One automation per account can wait at a time; a second one is refused with 409."
+        ),
+    ] = None
     specificMediaId: str | None = None
     responseType: Literal["DM_ONLY", "COMMENT_ONLY", "BOTH"] | None = None
     message: Annotated[str | None, Field(max_length=1000)] = None

@@ -153,7 +153,7 @@ export type components = {
             instagramAccountId?: string;
             keyword?: string;
             matchType?: "CONTAINS" | "EXACT";
-            mediaTargetType?: "ALL_POSTS" | "SPECIFIC_POST";
+            mediaTargetType?: "ALL_POSTS" | "SPECIFIC_POST" | "NEXT_POST";
             message?: string;
             name: string;
             platform?: "INSTAGRAM" | "FACEBOOK" | "TELEGRAM" | "THREADS" | "X" | "TIKTOK" | "DISCORD";
@@ -196,7 +196,8 @@ export type components = {
         AutomationTrigger: {
             keyword?: string | null;
             matchType?: "CONTAINS" | "EXACT" | null;
-            mediaTargetType?: "ALL_POSTS" | "SPECIFIC_POST" | null;
+            mediaTargetType?: "ALL_POSTS" | "SPECIFIC_POST" | "NEXT_POST" | null;
+            specificMediaId?: string | null;
             type?: "COMMENT" | "DIRECT_MESSAGE" | "STORY_REPLY" | "STORY_MENTION" | "START_LINK" | "MENTION" | "REACTION" | "NEW_MEMBER" | "SLASH_COMMAND" | "SERVER_BOOST" | "MEMBER_LEAVE";
         };
         CarouselCard: {
