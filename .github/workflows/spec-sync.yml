@@ -26,7 +26,7 @@ jobs:
     steps:
       # PRs opened with GITHUB_TOKEN do not trigger CI, so the bot uses a GitHub App token.
       - id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ vars.SDK_BOT_APP_ID }}
           private-key: ${{ secrets.SDK_BOT_PRIVATE_KEY }}
@@ -80,7 +80,7 @@ jobs:
 
       - name: Breaking changes
         if: steps.pull.outputs.changed == 'true'
-        uses: oasdiff/oasdiff-action/breaking@df67b70d103a126bd04891f9cbe153c9b960fdc6 # v0.2.7
+        uses: oasdiff/oasdiff-action/breaking@3fe3c9d05cf99c7b9e85983096bba7cfada9d1d9 # v0.2.8
         with:
           base: .ci/base-openapi.json
           revision: spec/openapi.json
@@ -90,7 +90,7 @@ jobs:
 
       - name: Changelog
         if: steps.pull.outputs.changed == 'true'
-        uses: oasdiff/oasdiff-action/changelog@df67b70d103a126bd04891f9cbe153c9b960fdc6 # v0.2.7
+        uses: oasdiff/oasdiff-action/changelog@3fe3c9d05cf99c7b9e85983096bba7cfada9d1d9 # v0.2.8
         with:
           base: .ci/base-openapi.json
           revision: spec/openapi.json
