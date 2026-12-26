@@ -198,7 +198,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           coverage: pcov
@@ -240,7 +240,7 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
-      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         if: matrix.toolchain == 'stable'
         with:
           tool: cargo-llvm-cov
@@ -305,7 +305,7 @@ jobs:
           fi
       - name: Breaking changes in the spec
         if: steps.base.outputs.spec_changed == 'true'
-        uses: oasdiff/oasdiff-action/breaking@df67b70d103a126bd04891f9cbe153c9b960fdc6 # v0.2.7
+        uses: oasdiff/oasdiff-action/breaking@3fe3c9d05cf99c7b9e85983096bba7cfada9d1d9 # v0.2.8
         with:
           base: .ci/base-openapi.json
           revision: spec/openapi.json
@@ -330,7 +330,7 @@ jobs:
         if: needs.changes.outputs.rust == 'true'
         with:
           toolchain: stable
-      - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         if: needs.changes.outputs.rust == 'true'
         with:
           tool: cargo-semver-checks
